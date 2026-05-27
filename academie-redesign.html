@@ -419,6 +419,68 @@
     color: #B0B8C1;
   }
 
+  /* ===== MODE MOBILE : APP PLEIN ÉCRAN ===== */
+  @media screen and (max-width: 700px) {
+    html, body {
+      overflow: hidden;
+      height: 100%;
+      width: 100%;
+      background: #fff;
+      padding: 0;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+    .topbar,
+    .screen-nav,
+    .footer,
+    .panel { display: none !important; }
+
+    .stage {
+      padding: 0;
+      margin: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: #fff;
+      align-items: stretch;
+      justify-content: stretch;
+      flex-direction: column;
+    }
+    .phone-wrap {
+      width: 100vw;
+      height: 100dvh;
+      position: fixed;
+      inset: 0;
+      gap: 0;
+      align-items: stretch;
+    }
+    .phone {
+      width: 100vw !important;
+      height: 100dvh !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      position: fixed !important;
+      inset: 0 !important;
+      overflow-y: auto;
+    }
+    .phone.active { display: flex !important; flex-direction: column; }
+
+    /* Status bar masqué (le vrai s'affiche) */
+    .status-bar { display: none !important; }
+
+    /* Connexion screen : centrer sur grand mobile */
+    .connexion-body { padding: 32px 20px 20px; }
+
+    /* Video modal radius 0 sur mobile */
+    .video-modal { border-radius: 0 !important; }
+    #phone-module-detail { border-radius: 0 !important; }
+
+    /* Bottom nav : utiliser safe-area iOS */
+    .bottom-nav {
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+  }
+
   /* ===== CONNEXION / PROFILE PICKER ===== */
   .connexion-body {
     display: flex; flex-direction: column;
