@@ -1,0 +1,2739 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Académie La Foir'Fouille</title>
+
+<!-- PWA -->
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Académie FF">
+<meta name="theme-color" content="#E03B1C">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #F0F0F2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+  }
+  h1, h2, h3 { font-family: 'Sora', sans-serif; }
+
+  /* ---- TOP BAR ---- */
+  .topbar {
+    width: 100%;
+    max-width: 1100px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+    border: 0.5px solid #E8E8E8;
+  }
+  .topbar img { height: 32px; }
+  .topbar h1 { font-size: 18px; font-weight: 700; color: #1C1C1E; }
+  .topbar span { font-size: 13px; color: #B0B8C1; margin-left: auto; }
+
+  /* ---- SCREEN SELECTOR ---- */
+  .screen-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+  .screen-btn {
+    padding: 10px 24px;
+    border-radius: 12px;
+    border: 1.5px solid #E8E8E8;
+    background: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #B0B8C1;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .screen-btn.active {
+    background: #E03B1C;
+    border-color: #E03B1C;
+    color: #fff;
+  }
+
+  /* ---- PHONE FRAME ---- */
+  .stage {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    gap: 48px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .phone-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .phone {
+    width: 320px;
+    border-radius: 44px;
+    overflow: hidden;
+    border: 2px solid #E8E8E8;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.10);
+    display: none;
+  }
+  .phone.active { display: block; }
+
+  /* ---- STATUS BAR ---- */
+  .status-bar {
+    background: #fff;
+    padding: 14px 22px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 0.5px solid #F0F0F0;
+  }
+  .status-bar span { font-size: 13px; font-weight: 600; color: #1C1C1E; }
+  .status-bar .batt { font-size: 12px; color: #B0B8C1; }
+
+  /* ---- BOTTOM NAV ---- */
+  .bottom-nav {
+    background: #fff;
+    border-top: 0.5px solid #F0F0F0;
+    padding: 10px 24px 20px;
+    display: flex;
+    justify-content: space-around;
+  }
+  .nav-item { text-align: center; cursor: pointer; transition: opacity 0.15s; flex: 1; }
+  .nav-item:active { opacity: 0.5; transform: scale(0.92); }
+  .nav-item svg { display: block; margin: 0 auto 3px; transition: stroke 0.2s; }
+  .nav-item span { font-size: 10px; font-weight: 500; color: #C8CDD4; display: block; transition: color 0.2s; }
+  .nav-item.active span { color: #E03B1C; }
+  .nav-item.active svg { stroke: #E03B1C !important; }
+
+  /* ---- SPLASH SCREEN ---- */
+  .splash-body {
+    background: #fff;
+    min-height: 560px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 28px 32px;
+  }
+  .splash-body img { width: 200px; margin-bottom: 28px; }
+  .splash-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: #E03B1C;
+    margin-bottom: 8px;
+  }
+  .splash-divider {
+    width: 36px; height: 2px;
+    background: #E03B1C; border-radius: 1px;
+    margin-bottom: 18px;
+  }
+  .splash-sub {
+    font-size: 14px;
+    color: #6B7280;
+    text-align: center;
+    line-height: 1.6;
+    margin-bottom: 36px;
+  }
+  .btn-primary {
+    background: #E03B1C;
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    padding: 15px;
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 14px;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-ghost {
+    background: transparent;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: #B0B8C1;
+    cursor: pointer;
+  }
+  .onboarding-dots {
+    display: flex; gap: 8px;
+    padding: 12px 0 20px;
+    justify-content: center;
+    background: #fff;
+    border-top: 0.5px solid #F0F0F0;
+  }
+  .dot { width: 6px; height: 4px; background: #E8E8E8; border-radius: 2px; }
+  .dot.active { width: 22px; background: #E03B1C; }
+
+  /* ---- DASHBOARD ---- */
+  .app-header {
+    background: #fff;
+    padding: 12px 20px 16px;
+    border-bottom: 0.5px solid #F0F0F0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .app-header img { height: 24px; }
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 14px;
+    background: #E03B1C;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: #fff;
+    font-family: 'Sora', sans-serif;
+  }
+  .header-text { flex: 1; margin-left: 0; }
+  .header-text .date { font-size: 11px; color: #B0B8C1; margin-bottom: 2px; }
+  .header-text .greeting { font-size: 19px; font-weight: 700; color: #1C1C1E; font-family: 'Sora', sans-serif; }
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 14px 20px;
+  }
+  .stat-card {
+    background: #F5F5F7;
+    border-radius: 16px;
+    padding: 14px;
+    border: 0.5px solid #EBEBEB;
+  }
+  .stat-card .val {
+    font-size: 26px; font-weight: 700;
+    color: #1C1C1E; font-family: 'Sora', sans-serif;
+    line-height: 1; margin-bottom: 4px;
+  }
+  .stat-card .val.accent { color: #E03B1C; }
+  .stat-card .lbl { font-size: 10px; color: #B0B8C1; letter-spacing: .06em; font-weight: 600; }
+  .streak-banner {
+    margin: 0 20px 14px;
+    background: #FFF3F1;
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0.5px solid #FFCABB;
+  }
+  .streak-icon { font-size: 22px; }
+  .streak-text .title { font-size: 13px; font-weight: 600; color: #E03B1C; }
+  .streak-text .sub { font-size: 11px; color: #FF6B2B; }
+  .streak-badge {
+    margin-left: auto;
+    background: #E03B1C;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11px; font-weight: 700; color: #fff;
+  }
+  .section-label {
+    padding: 4px 20px 6px;
+    font-size: 10px; font-weight: 700;
+    color: #B0B8C1; letter-spacing: .08em;
+  }
+  .module-list { padding: 0 20px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .module-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    border: 0.5px solid #EBEBEB;
+  }
+  .module-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .module-card-top .name { font-size: 13px; font-weight: 600; color: #1C1C1E; }
+  .module-card-top .pct { font-size: 11px; font-weight: 600; }
+  .progress-bar { background: #F0F0F0; border-radius: 4px; height: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; }
+  .cta-wrap { padding: 0 20px 16px; }
+  .btn-cta {
+    background: #E03B1C;
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-cta:hover { opacity: 0.9; }
+
+  /* ---- MODULES LIST ---- */
+  .page-header {
+    background: #fff;
+    padding: 14px 20px;
+    border-bottom: 0.5px solid #F0F0F0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .page-header .title { font-size: 19px; font-weight: 700; color: #1C1C1E; font-family: 'Sora', sans-serif; }
+  .page-header .sub { font-size: 12px; color: #B0B8C1; margin-top: 2px; }
+  .page-header img { height: 20px; }
+  .filter-row {
+    padding: 12px 20px;
+    display: flex;
+    gap: 8px;
+    border-bottom: 0.5px solid #F0F0F0;
+    background: #fff;
+  }
+  .filter-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 0.5px solid transparent;
+  }
+  .filter-pill.active { background: #E03B1C; color: #fff; }
+  .filter-pill.inactive { background: #F5F5F7; color: #B0B8C1; border-color: #EBEBEB; }
+  .module-full-list { padding: 12px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .module-full-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px;
+    border: 0.5px solid #EBEBEB;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .module-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 20px;
+  }
+  .module-info { flex: 1; min-width: 0; }
+  .module-info .mname { font-size: 13px; font-weight: 600; color: #1C1C1E; margin-bottom: 2px; }
+  .module-info .mmeta { font-size: 10px; color: #B0B8C1; margin-bottom: 8px; }
+  .module-info .mpct { font-size: 10px; font-weight: 600; margin-top: 4px; }
+  .skeleton-card {
+    background: #F5F5F7;
+    border-radius: 16px;
+    padding: 14px;
+    border: 0.5px solid #EBEBEB;
+    display: flex;
+    gap: 12px;
+  }
+  .skel-icon { width: 44px; height: 44px; border-radius: 12px; background: #E8E8E8; flex-shrink: 0; }
+  .skel-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+  .skel-line { height: 10px; background: #E0E0E0; border-radius: 4px; }
+
+  /* ---- RIGHT PANEL ---- */
+  .panel {
+    flex: 1;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .panel-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    border: 0.5px solid #E8E8E8;
+  }
+  .panel-card h3 {
+    font-size: 11px;
+    font-weight: 700;
+    color: #B0B8C1;
+    letter-spacing: .08em;
+    margin-bottom: 16px;
+  }
+  .logo-row { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+  .logo-row:last-child { margin-bottom: 0; }
+  .logo-row img { flex-shrink: 0; }
+  .logo-row .desc p { font-size: 13px; font-weight: 500; color: #1C1C1E; margin-bottom: 2px; }
+  .logo-row .desc span { font-size: 11px; color: #B0B8C1; }
+  .palette-row { display: flex; gap: 8px; }
+  .swatch { flex: 1; }
+  .swatch-color { height: 40px; border-radius: 10px; margin-bottom: 6px; border: 0.5px solid rgba(0,0,0,.06); }
+  .swatch code { font-size: 10px; color: #6B7280; display: block; margin-bottom: 2px; }
+  .swatch small { font-size: 10px; color: #B0B8C1; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-sample {
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-sample.red { background: #E03B1C; color: #fff; }
+  .btn-sample.orange { background: #FF6B2B; color: #fff; }
+  .btn-sample.outline { background: transparent; color: #E03B1C; border: 1.5px solid #E03B1C; }
+  .streak-sample {
+    background: #FFF3F1;
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 0.5px solid #FFCABB;
+    margin-top: 12px;
+  }
+  .empty-state {
+    background: #FFF3F1;
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    border: 1px dashed #FFCABB;
+    margin-top: 12px;
+  }
+  .empty-icon { font-size: 28px; margin-bottom: 8px; }
+  .empty-state h4 { font-size: 13px; font-weight: 600; color: #1C1C1E; margin-bottom: 4px; }
+  .empty-state p { font-size: 11px; color: #B0B8C1; }
+  .footer {
+    width: 100%; max-width: 1100px;
+    text-align: center;
+    margin-top: 32px;
+    font-size: 12px;
+    color: #B0B8C1;
+  }
+
+  /* ===== CONNEXION / PROFILE PICKER ===== */
+  .connexion-body {
+    display: flex; flex-direction: column;
+    padding: 20px 16px 16px;
+    height: 100%;
+    overflow-y: auto;
+  }
+  .connexion-logo { display: flex; justify-content: center; margin-bottom: 6px; }
+  .connexion-logo img { height: 36px; }
+  .connexion-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 20px; font-weight: 800;
+    color: #1C1C1E; text-align: center;
+    margin-bottom: 4px;
+  }
+  .connexion-sub { font-size: 12px; color: #B0B8C1; text-align: center; margin-bottom: 20px; }
+  .user-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1.5px solid #F0F0F0;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .user-card:hover { border-color: #FF6B2B; box-shadow: 0 4px 16px rgba(224,59,28,0.10); }
+  .user-card-avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700;
+    font-family: 'Sora', sans-serif;
+    flex-shrink: 0;
+  }
+  .user-card-info { flex: 1; }
+  .user-card-name { font-size: 14px; font-weight: 700; color: #1C1C1E; margin-bottom: 2px; }
+  .user-card-role { font-size: 11px; color: #6B7280; margin-bottom: 6px; }
+  .role-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    border-radius: 8px; padding: 3px 8px;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .user-card-access {
+    font-size: 10px; color: #B0B8C1; margin-top: 4px;
+  }
+  .user-card-arrow {
+    font-size: 18px; color: #D0D5DD; flex-shrink: 0;
+  }
+
+  /* ===== LOCKED OVERLAY ===== */
+  .locked-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.92);
+    border-radius: 40px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px;
+    z-index: 10;
+    padding: 20px;
+    text-align: center;
+  }
+  .locked-icon { font-size: 40px; }
+  .locked-title { font-size: 16px; font-weight: 700; color: #1C1C1E; font-family: 'Sora', sans-serif; }
+  .locked-sub { font-size: 12px; color: #B0B8C1; line-height: 1.5; }
+  .locked-badge {
+    background: linear-gradient(135deg, #E03B1C, #FF6B2B);
+    color: #fff;
+    border-radius: 12px; padding: 6px 16px;
+    font-size: 12px; font-weight: 700;
+    margin-top: 4px;
+  }
+
+  /* ===== ÉQUIPE SCREEN ===== */
+  .equipe-header {
+    padding: 14px 16px 10px;
+    border-bottom: 0.5px solid #F0F0F0;
+  }
+  .equipe-title { font-size: 18px; font-weight: 700; color: #1C1C1E; font-family: 'Sora', sans-serif; }
+  .equipe-sub { font-size: 11px; color: #B0B8C1; margin-top: 2px; }
+  .team-kpi-row {
+    display: flex; gap: 8px; padding: 12px 16px;
+  }
+  .team-kpi {
+    flex: 1; background: #fff; border: 0.5px solid #F0F0F0;
+    border-radius: 12px; padding: 10px 12px;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .team-kpi .val { font-size: 18px; font-weight: 700; color: #1C1C1E; font-family: 'Sora', sans-serif; }
+  .team-kpi .lbl { font-size: 9px; color: #B0B8C1; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+  .team-member-list { padding: 0 16px; }
+  .team-member-card {
+    background: #fff; border: 0.5px solid #F0F0F0;
+    border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .team-member-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .team-member-av {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+  }
+  .team-member-info { flex: 1; }
+  .team-member-name { font-size: 13px; font-weight: 600; color: #1C1C1E; }
+  .team-member-role { font-size: 10px; color: #B0B8C1; }
+  .team-member-score { font-size: 13px; font-weight: 700; color: #E03B1C; }
+  .team-member-progress { }
+  .team-progress-label { display: flex; justify-content: space-between; font-size: 10px; color: #B0B8C1; margin-bottom: 4px; }
+
+  /* ===== ADMIN RÉGION SCREEN ===== */
+  .admin-header {
+    background: linear-gradient(135deg, #1C1C1E, #2D2D30);
+    padding: 16px 16px 18px;
+  }
+  .admin-header-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .admin-tag {
+    background: #E03B1C; color: #fff;
+    border-radius: 6px; padding: 2px 8px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+  }
+  .admin-title { font-size: 16px; font-weight: 700; color: #fff; font-family: 'Sora', sans-serif; }
+  .admin-sub { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .admin-kpi-grid {
+    padding: 12px 16px 8px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .admin-kpi {
+    background: #fff; border: 0.5px solid #F0F0F0;
+    border-radius: 12px; padding: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .admin-kpi .ico { font-size: 16px; margin-bottom: 4px; }
+  .admin-kpi .val { font-size: 18px; font-weight: 700; color: #1C1C1E; font-family: 'Sora', sans-serif; }
+  .admin-kpi .lbl { font-size: 9px; color: #B0B8C1; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+  .store-list { padding: 0 16px 10px; }
+  .store-card {
+    background: #fff; border: 0.5px solid #F0F0F0;
+    border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .store-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .store-info { flex: 1; }
+  .store-name { font-size: 13px; font-weight: 600; color: #1C1C1E; }
+  .store-meta { font-size: 10px; color: #B0B8C1; margin-top: 2px; }
+  .store-score { font-size: 14px; font-weight: 700; color: #E03B1C; }
+  .admin-action-row { padding: 0 16px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .admin-action-btn {
+    background: #F5F5F7; border-radius: 12px;
+    padding: 12px 14px;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+  }
+  .admin-action-btn .ico { font-size: 18px; }
+  .admin-action-btn .txt { font-size: 13px; font-weight: 600; color: #1C1C1E; flex: 1; }
+  .admin-action-btn .arrow { font-size: 14px; color: #B0B8C1; }
+
+  /* ===== MODULE DETAIL SCREEN ===== */
+  #phone-module-detail { position: relative; overflow: hidden !important; }
+  .md-header {
+    padding: 14px 16px 12px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 0.5px solid #F0F0F0;
+    flex-shrink: 0;
+  }
+  .md-back {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #F5F5F7; display: flex; align-items: center;
+    justify-content: center; font-size: 16px; cursor: pointer; flex-shrink: 0;
+  }
+  .md-module-name { font-size: 15px; font-weight: 700; color: #1C1C1E; font-family: 'Sora', sans-serif; }
+  .md-module-meta { font-size: 11px; color: #B0B8C1; margin-top: 2px; }
+  .md-pct { font-size: 20px; font-weight: 800; color: #E03B1C; font-family: 'Sora', sans-serif; }
+  .md-prog-wrap { padding: 10px 16px 6px; flex-shrink: 0; }
+  .md-prog-bar { height: 6px; background: #F0F0F0; border-radius: 99px; overflow: hidden; }
+  .md-prog-fill { height: 100%; background: linear-gradient(90deg,#E03B1C,#FF6B2B); border-radius: 99px; }
+  .md-prog-label { display: flex; justify-content: space-between; font-size: 10px; color: #B0B8C1; margin-top: 4px; }
+  .md-info-strip {
+    margin: 6px 16px 10px; flex-shrink: 0;
+    background: linear-gradient(135deg, #FFF3F1, #FFF8F5);
+    border: 1px solid #FFCABB; border-radius: 12px;
+    padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+  }
+  .md-info-strip .ico { font-size: 20px; }
+  .md-info-strip .txt { font-size: 12px; font-weight: 600; color: #1C1C1E; flex: 1; }
+  .md-info-strip .txt small { display: block; font-size: 10px; color: #B0B8C1; font-weight: 400; margin-top: 2px; }
+  .md-next-badge { background: #E03B1C; color: #fff; border-radius: 10px; padding: 4px 10px; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .md-section-title { font-size: 10px; font-weight: 700; color: #B0B8C1; letter-spacing: 0.07em; text-transform: uppercase; padding: 0 16px; margin-bottom: 8px; flex-shrink: 0; }
+  .md-lesson-list { padding: 0 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+  .lesson-card {
+    display: flex; align-items: center; gap: 12px;
+    background: #fff; border: 0.5px solid #F0F0F0;
+    border-radius: 14px; padding: 10px 12px;
+    cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    transition: border-color 0.2s, transform 0.1s;
+    flex-shrink: 0;
+  }
+  .lesson-card:active { transform: scale(0.98); border-color: #FF6B2B; }
+  .lesson-card.locked { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+  .lesson-thumb {
+    width: 58px; height: 58px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; flex-shrink: 0; position: relative; overflow: hidden;
+  }
+  .lesson-thumb .play-layer {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.28);
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 12px;
+  }
+  .play-layer svg { filter: drop-shadow(0 1px 3px rgba(0,0,0,0.4)); }
+  .lesson-info { flex: 1; min-width: 0; }
+  .lesson-title { font-size: 13px; font-weight: 600; color: #1C1C1E; margin-bottom: 4px; }
+  .lesson-meta { display: flex; align-items: center; gap: 6px; }
+  .lesson-dur { background: #F5F5F7; border-radius: 6px; padding: 2px 7px; font-size: 10px; color: #6B7280; font-weight: 600; }
+  .lesson-pts-tag { font-size: 10px; font-weight: 700; color: #E03B1C; }
+  .lesson-badge { border-radius: 8px; padding: 4px 9px; font-size: 10px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+
+  /* ===== VIDEO MODAL ===== */
+  .video-modal {
+    position: absolute; inset: 0; z-index: 50;
+    background: #000; border-radius: 40px; overflow: hidden;
+    transform: translateY(102%);
+    transition: transform 0.4s cubic-bezier(0.32, 0, 0.15, 1);
+  }
+  .video-modal.open { transform: translateY(0); }
+  .vm-close {
+    position: absolute; top: 46px; right: 14px; z-index: 60;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #fff; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .vm-status-bar { position: absolute; top: 10px; left: 16px; right: 16px; z-index: 61; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.9); }
+  /* slides inside modal */
+  .vm-slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .vm-slide.active { opacity: 1; pointer-events: all; }
+  .vm-slide-emoji { font-size: 80px; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.35)); }
+  .vm-slide-key {
+    font-family: 'Sora', sans-serif; font-size: 24px; font-weight: 800;
+    color: #fff; text-align: center; padding: 0 28px; line-height: 1.2;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+  }
+  .vm-slide-sub {
+    font-size: 13px; color: rgba(255,255,255,0.78);
+    text-align: center; padding: 0 36px; line-height: 1.5;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.4);
+  }
+  /* modal top bar */
+  .vm-top {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 55;
+    padding: 36px 16px 8px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 100%);
+  }
+  .vm-module-label { font-size: 10px; font-weight: 700; color: #FF6B2B; letter-spacing: 0.08em; text-transform: uppercase; }
+  .vm-lesson-name { font-size: 14px; font-weight: 700; color: #fff; margin-top: 2px; }
+  .vm-counter { font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+  /* modal right actions */
+  .vm-actions {
+    position: absolute; right: 12px; bottom: 140px; z-index: 55;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  .vm-action {
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+  }
+  .vm-action-icon {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(255,255,255,0.15); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    transition: transform 0.15s; border: 1px solid rgba(255,255,255,0.12);
+  }
+  .vm-action-icon:active { transform: scale(0.85); }
+  .vm-action span { font-size: 10px; color: rgba(255,255,255,0.8); font-weight: 600; }
+  /* modal bottom */
+  .vm-bottom {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 55;
+    background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%);
+    padding: 0 16px 10px;
+  }
+  .vm-swipe-hint {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    margin-bottom: 10px; cursor: pointer;
+    animation: vmBounce 2s ease-in-out infinite;
+  }
+  @keyframes vmBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+  .vm-swipe-hint span { font-size: 10px; color: rgba(255,255,255,0.6); }
+  .vm-quiz-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(6px); border-radius: 12px; padding: 9px 14px;
+    cursor: pointer; margin-bottom: 8px;
+  }
+  .vm-quiz-btn span { font-size: 12px; font-weight: 700; color: #fff; flex: 1; }
+  .vm-quiz-btn .arr { color: #FF6B2B; font-size: 16px; }
+  .vm-progress-bar { height: 3px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+  .vm-progress-fill { height: 100%; background: #fff; border-radius: 99px; width: 0%; }
+  .vm-progress-fill.anim { animation: vmProgress 30s linear forwards; }
+  @keyframes vmProgress { from{width:0%} to{width:100%} }
+  .vm-timer { font-size: 10px; color: rgba(255,255,255,0.45); text-align: right; }
+  /* pause overlay modal */
+  .vm-pause-layer {
+    position: absolute; inset: 0; z-index: 52;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .vm-pause-layer.show { opacity: 1; }
+  .vm-pause-icon { width: 68px; height: 68px; border-radius: 50%; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; font-size: 30px; }
+
+  /* ===== TIKTOK VIDEO PLAYER ===== */
+  #phone-video {
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #000 !important;
+  }
+  .tiktok-wrap {
+    position: relative;
+    width: 100%; height: 100%;
+    background: #000;
+    overflow: hidden;
+  }
+  /* SLIDES */
+  .tslide {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .tslide.active { opacity: 1; pointer-events: all; }
+  .tslide-bg {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px;
+    user-select: none;
+  }
+  .tslide-emoji { font-size: 72px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3)); }
+  .tslide-key {
+    font-family: 'Sora', sans-serif;
+    font-size: 22px; font-weight: 800;
+    color: #fff; text-align: center;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+    padding: 0 32px; line-height: 1.25;
+  }
+  .tslide-sub {
+    font-size: 13px; color: rgba(255,255,255,0.75);
+    text-align: center; padding: 0 40px; line-height: 1.4;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.4);
+  }
+  /* Pause icon overlay */
+  .pause-overlay {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  }
+  .pause-overlay.show { opacity: 1; }
+  .pause-icon {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+  /* TOP BAR */
+  .vp-top {
+    position: absolute; top: 0; left: 0; right: 0;
+    padding: 12px 16px 0;
+    display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, transparent 100%);
+    z-index: 10;
+  }
+  .vp-back {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #fff; cursor: pointer;
+    backdrop-filter: blur(4px);
+  }
+  .vp-title { font-size: 14px; font-weight: 700; color: #fff; flex: 1; text-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+  .vp-counter {
+    font-size: 12px; color: rgba(255,255,255,0.8);
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px; padding: 3px 10px;
+    backdrop-filter: blur(4px);
+  }
+  /* STATUS BAR (over video) */
+  .vp-status {
+    position: absolute; top: 0; left: 16px; right: 16px;
+    height: 32px; display: flex; align-items: center;
+    justify-content: space-between;
+    font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.9);
+    z-index: 11;
+  }
+  /* RIGHT ACTIONS */
+  .vp-actions {
+    position: absolute; right: 12px; bottom: 130px;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+    z-index: 10;
+  }
+  .vp-action-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer;
+  }
+  .vp-action-icon {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    backdrop-filter: blur(6px);
+    transition: transform 0.15s, background 0.15s;
+  }
+  .vp-action-icon:active { transform: scale(0.88); background: rgba(255,255,255,0.28); }
+  .vp-action-icon.liked { background: rgba(224,59,28,0.4); }
+  .vp-action-label { font-size: 10px; color: rgba(255,255,255,0.85); font-weight: 600; }
+  /* SWIPE ARROWS */
+  .vp-swipe-next {
+    position: absolute; bottom: 88px; right: 50%; transform: translateX(50%);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    cursor: pointer; z-index: 10; opacity: 0.7;
+    animation: swipeBounce 1.8s ease-in-out infinite;
+  }
+  .vp-swipe-next span { font-size: 10px; color: rgba(255,255,255,0.7); }
+  @keyframes swipeBounce { 0%,100%{transform:translateX(50%) translateY(0)} 50%{transform:translateX(50%) translateY(-5px)} }
+  /* BOTTOM OVERLAY */
+  .vp-bottom {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 100%);
+    padding: 0 16px 8px;
+    z-index: 10;
+  }
+  .vp-module-label {
+    font-size: 10px; font-weight: 700; color: #FF6B2B;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .vp-lesson-title { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+  .vp-lesson-desc { font-size: 11px; color: rgba(255,255,255,0.75); margin-bottom: 8px; line-height: 1.4; }
+  .vp-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .vp-tag { font-size: 10px; color: rgba(255,255,255,0.6); }
+  /* PROGRESS BAR */
+  .vp-progress {
+    height: 3px; background: rgba(255,255,255,0.25);
+    border-radius: 99px; overflow: hidden; margin-bottom: 6px;
+  }
+  .vp-progress-fill {
+    height: 100%; background: #fff; border-radius: 99px;
+    width: 0%;
+    transition: none;
+  }
+  .vp-progress-fill.animating {
+    animation: vpProgress 30s linear forwards;
+  }
+  @keyframes vpProgress { from{width:0%} to{width:100%} }
+  .vp-timer { font-size: 10px; color: rgba(255,255,255,0.5); text-align: right; }
+  /* POINTS BADGE */
+  .vp-pts {
+    position: absolute; top: 48px; left: 16px;
+    background: linear-gradient(135deg, #E03B1C, #FF6B2B);
+    border-radius: 10px; padding: 4px 10px;
+    font-size: 11px; font-weight: 700; color: #fff;
+    z-index: 10;
+  }
+  /* QUIZ CTA */
+  .vp-quiz-cta {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 12px; padding: 8px 12px;
+    cursor: pointer; margin-bottom: 6px;
+    backdrop-filter: blur(6px);
+  }
+  .vp-quiz-cta span { font-size: 12px; font-weight: 600; color: #fff; flex: 1; }
+  .vp-quiz-cta .arrow { color: #FF6B2B; font-size: 14px; }
+
+  /* ===== QUIZ SCREEN ===== */
+  .quiz-header {
+    padding: 14px 16px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 0.5px solid #F0F0F0;
+  }
+  .quiz-back {
+    width: 30px; height: 30px;
+    background: #F5F5F7;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .quiz-header-title { font-size: 13px; font-weight: 600; color: #1C1C1E; flex: 1; }
+  .quiz-pts-badge {
+    background: linear-gradient(135deg, #E03B1C, #FF6B2B);
+    border-radius: 12px;
+    padding: 4px 10px;
+    font-size: 11px; font-weight: 700; color: #fff;
+  }
+  .quiz-progress-wrap {
+    padding: 12px 16px 8px;
+  }
+  .quiz-progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: #B0B8C1; margin-bottom: 6px;
+  }
+  .quiz-progress-bar {
+    height: 6px; background: #F0F0F0; border-radius: 99px; overflow: hidden;
+  }
+  .quiz-progress-fill {
+    height: 100%; background: linear-gradient(90deg, #E03B1C, #FF6B2B);
+    border-radius: 99px; transition: width 0.4s ease;
+  }
+  .quiz-question-card {
+    margin: 10px 16px;
+    background: #FFF3F1;
+    border-radius: 16px;
+    padding: 16px;
+    border: 1px solid #FFCABB;
+  }
+  .quiz-category { font-size: 10px; font-weight: 700; color: #FF6B2B; letter-spacing: 0.06em; margin-bottom: 8px; text-transform: uppercase; }
+  .quiz-question-text { font-size: 14px; font-weight: 600; color: #1C1C1E; line-height: 1.4; }
+  .quiz-options { padding: 10px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .quiz-option {
+    background: #fff;
+    border: 1.5px solid #E8E8E8;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px; font-weight: 500; color: #1C1C1E;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .quiz-option .opt-letter {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: #F5F5F7;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #6B7280; flex-shrink: 0;
+  }
+  .quiz-option.correct { border-color: #1D9E75; background: #E8F5F0; }
+  .quiz-option.correct .opt-letter { background: #1D9E75; color: #fff; }
+  .quiz-option.wrong { border-color: #E03B1C; background: #FFF3F1; }
+  .quiz-option.wrong .opt-letter { background: #E03B1C; color: #fff; }
+  .quiz-option.selected { border-color: #FF6B2B; background: #FFF8F5; }
+  .quiz-option.selected .opt-letter { background: #FF6B2B; color: #fff; }
+  .quiz-feedback {
+    margin: 0 16px 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 600;
+  }
+  .quiz-feedback.ok { background: #E8F5F0; color: #1D9E75; }
+  .quiz-feedback.ko { background: #FFF3F1; color: #E03B1C; }
+  .quiz-feedback .fb-icon { font-size: 18px; }
+  .quiz-next-btn {
+    margin: 0 16px;
+    width: calc(100% - 32px);
+    padding: 13px;
+    background: linear-gradient(135deg, #E03B1C, #FF6B2B);
+    color: #fff;
+    border: none; border-radius: 14px;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* ===== STATS SCREEN ===== */
+  .stats-page-header {
+    padding: 14px 16px 10px;
+    border-bottom: 0.5px solid #F0F0F0;
+  }
+  .stats-page-title { font-size: 18px; font-weight: 700; color: #1C1C1E; font-family: 'Sora', sans-serif; }
+  .stats-page-sub { font-size: 11px; color: #B0B8C1; margin-top: 2px; }
+  .period-selector {
+    margin: 12px 16px;
+    background: #F5F5F7;
+    border-radius: 12px;
+    display: flex;
+    padding: 3px;
+    gap: 2px;
+  }
+  .period-btn {
+    flex: 1; text-align: center;
+    font-size: 11px; font-weight: 600;
+    padding: 7px 4px;
+    border-radius: 9px;
+    color: #B0B8C1;
+    cursor: pointer;
+  }
+  .period-btn.active { background: #fff; color: #E03B1C; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .kpi-grid {
+    margin: 0 16px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .kpi-card {
+    background: #fff;
+    border: 0.5px solid #F0F0F0;
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .kpi-icon { font-size: 18px; margin-bottom: 6px; }
+  .kpi-value { font-size: 20px; font-weight: 700; color: #1C1C1E; font-family: 'Sora', sans-serif; }
+  .kpi-value span { font-size: 13px; font-weight: 500; color: #B0B8C1; }
+  .kpi-label { font-size: 10px; color: #B0B8C1; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-trend { font-size: 10px; font-weight: 600; color: #1D9E75; margin-top: 4px; }
+  .chart-card {
+    margin: 0 16px 12px;
+    background: #fff;
+    border: 0.5px solid #F0F0F0;
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .chart-title { font-size: 11px; font-weight: 600; color: #6B7280; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .bar-chart {
+    display: flex; align-items: flex-end; gap: 5px;
+    height: 60px;
+  }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar { width: 100%; border-radius: 4px 4px 0 0; transition: height 0.4s ease; }
+  .bar-lbl { font-size: 9px; color: #B0B8C1; }
+  .ranking-card {
+    margin: 0 16px 10px;
+    background: #fff;
+    border: 0.5px solid #F0F0F0;
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .ranking-title { font-size: 11px; font-weight: 600; color: #6B7280; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .rank-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 0;
+    border-bottom: 0.5px solid #F5F5F7;
+  }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-num { font-size: 12px; font-weight: 700; color: #B0B8C1; width: 18px; text-align: center; }
+  .rank-num.gold { color: #F5A623; }
+  .rank-avatar { width: 28px; height: 28px; border-radius: 50%; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .rank-name { font-size: 12px; font-weight: 500; color: #1C1C1E; flex: 1; }
+  .rank-name small { display: block; font-size: 10px; color: #B0B8C1; font-weight: 400; }
+  .rank-score { font-size: 12px; font-weight: 700; color: #E03B1C; }
+  .rank-row.me { background: #FFF3F1; border-radius: 10px; padding: 6px 8px; margin: 0 -8px; border: none; }
+
+  /* ===== PROFIL SCREEN ===== */
+  .profil-hero {
+    background: linear-gradient(160deg, #E03B1C 0%, #FF6B2B 100%);
+    padding: 20px 16px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+  }
+  .profil-avatar-wrap { position: relative; margin-bottom: 4px; }
+  .profil-avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: 3px solid rgba(255,255,255,0.6);
+    font-size: 24px; font-weight: 700; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Sora', sans-serif;
+  }
+  .profil-level-badge {
+    position: absolute; bottom: -4px; right: -4px;
+    background: #FF6B2B;
+    border: 2px solid #fff;
+    border-radius: 10px;
+    padding: 1px 6px;
+    font-size: 10px; font-weight: 700; color: #fff;
+  }
+  .profil-name { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; color: #fff; }
+  .profil-role { font-size: 11px; color: rgba(255,255,255,0.75); }
+  .profil-store { font-size: 11px; color: rgba(255,255,255,0.9); font-weight: 600; background: rgba(255,255,255,0.15); border-radius: 99px; padding: 3px 12px; margin-top: 2px; }
+  .xp-card {
+    margin: -14px 16px 10px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+    border: 0.5px solid #F0F0F0;
+  }
+  .xp-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .xp-title { font-size: 12px; font-weight: 600; color: #6B7280; }
+  .xp-points { font-size: 12px; font-weight: 700; color: #E03B1C; }
+  .xp-bar { height: 8px; background: #F0F0F0; border-radius: 99px; overflow: hidden; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, #E03B1C, #FF6B2B); border-radius: 99px; }
+  .xp-next { font-size: 10px; color: #B0B8C1; margin-top: 5px; }
+  .badges-section { padding: 0 16px 10px; }
+  .section-label-sm { font-size: 10px; font-weight: 700; color: #B0B8C1; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; }
+  .badges-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .badge-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .badge-icon {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .badge-icon.earned { background: #FFF3F1; border: 1.5px solid #FFCABB; }
+  .badge-icon.locked { background: #F5F5F7; border: 1.5px solid #E8E8E8; filter: grayscale(1); opacity: 0.5; }
+  .badge-name { font-size: 9px; color: #6B7280; text-align: center; line-height: 1.2; }
+  .activity-section { padding: 0 16px 12px; }
+  .activity-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid #F5F5F7; }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .activity-text { font-size: 12px; color: #1C1C1E; flex: 1; }
+  .activity-text small { display: block; font-size: 10px; color: #B0B8C1; }
+  .activity-pts { font-size: 11px; font-weight: 700; color: #1D9E75; }
+
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <img id="logo-top" alt="La Foir'Fouille">
+  <h1>Académie — Redesign UI</h1>
+  <span>Fond blanc · Playful × Marque</span>
+</div>
+
+<!-- SCREEN SELECTOR -->
+<div class="screen-nav">
+  <button class="screen-btn active" onclick="showScreen('connexion', this)">🔐 Connexion</button>
+  <button class="screen-btn" onclick="showScreen('splash', this)">Splash</button>
+  <button class="screen-btn" onclick="showScreen('dashboard', this)">Dashboard</button>
+  <button class="screen-btn" onclick="showScreen('modules', this)">Modules</button>
+  <button class="screen-btn" onclick="showScreen('quiz', this)">Quiz</button>
+  <button class="screen-btn" onclick="showScreen('stats', this)">Stats</button>
+  <button class="screen-btn" onclick="showScreen('profil', this)">Profil</button>
+  <button class="screen-btn" onclick="showScreen('module-detail', this)">▶ Leçons Vidéo</button>
+  <button class="screen-btn" id="btn-equipe" onclick="showScreen('equipe', this)" style="display:none;">👥 Équipe</button>
+  <button class="screen-btn" id="btn-admin" onclick="showScreen('admin', this)" style="display:none;">🛡️ Admin Région</button>
+</div>
+
+<!-- STAGE -->
+<div class="stage">
+
+  <!-- ===== PHONES ===== -->
+  <div class="phone-wrap">
+
+    <!-- CONNEXION -->
+    <div class="phone active" id="phone-connexion">
+      <div class="status-bar">
+        <span>09:41</span>
+        <span class="batt">78%</span>
+      </div>
+      <div class="connexion-body">
+        <div class="connexion-logo">
+          <img id="logo-connexion" alt="La Foir'Fouille">
+        </div>
+        <div class="connexion-title">Choisir un profil</div>
+        <div class="connexion-sub">Sélectionnez un compte pour accéder à l'Académie</div>
+
+        <!-- Employé -->
+        <div class="user-card" onclick="setUser('employe')">
+          <div class="user-card-avatar" style="background:#E8F5F0;color:#1D9E75;">SM</div>
+          <div class="user-card-info">
+            <div class="user-card-name">Sophie Martin</div>
+            <div class="user-card-role">Conseillère de vente · Bordeaux Nord</div>
+            <span class="role-badge" style="background:#E8F5F0;color:#1D9E75;">
+              ● Employée
+            </span>
+            <div class="user-card-access">Accès : Modules · Quiz · Mes stats · Profil</div>
+          </div>
+          <div class="user-card-arrow">›</div>
+        </div>
+
+        <!-- Manager -->
+        <div class="user-card" onclick="setUser('manager')">
+          <div class="user-card-avatar" style="background:#FFF8F0;color:#FF6B2B;">JL</div>
+          <div class="user-card-info">
+            <div class="user-card-name">Jean-Luc Durand</div>
+            <div class="user-card-role">Responsable Magasin · Bordeaux Nord</div>
+            <span class="role-badge" style="background:#FFF3E0;color:#FF6B2B;">
+              ★ Manager
+            </span>
+            <div class="user-card-access">Accès : Tout Employé + Vue Équipe</div>
+          </div>
+          <div class="user-card-arrow">›</div>
+        </div>
+
+        <!-- Directeur -->
+        <div class="user-card" onclick="setUser('directeur')">
+          <div class="user-card-avatar" style="background:#FFF3F1;color:#E03B1C;">BL</div>
+          <div class="user-card-info">
+            <div class="user-card-name">Bastien Lafuente</div>
+            <div class="user-card-role">Directeur Régional · Région Sud-Ouest</div>
+            <span class="role-badge" style="background:#FFF3F1;color:#E03B1C;">
+              ◆ Directeur Régional
+            </span>
+            <div class="user-card-access">Accès : Tout Manager + Admin Région</div>
+          </div>
+          <div class="user-card-arrow">›</div>
+        </div>
+
+        <div style="text-align:center;margin-top:12px;font-size:10px;color:#D0D5DD;">
+          🔒 Connexion sécurisée · ACADEMIE La Foir'Fouille v2.0
+        </div>
+      </div>
+    </div>
+
+    <!-- SPLASH -->
+    <div class="phone" id="phone-splash">
+      <div class="status-bar">
+        <span>09:41</span>
+        <span class="batt">78%</span>
+      </div>
+      <div class="splash-body">
+        <img id="logo-splash" alt="La Foir'Fouille">
+        <p class="splash-label">ACADÉMIE</p>
+        <div class="splash-divider"></div>
+        <p class="splash-sub">Votre espace de formation<br>professionnelle</p>
+        <button class="btn-primary">Commencer</button>
+        <button class="btn-ghost">J'ai déjà un compte</button>
+      </div>
+      <div class="onboarding-dots">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="phone" id="phone-dashboard">
+      <div class="status-bar">
+        <span>09:41</span>
+        <span class="batt">78%</span>
+      </div>
+      <div class="app-header">
+        <div style="flex:1;">
+          <img id="logo-dash" alt="La Foir'Fouille" style="height:22px;margin-bottom:8px;display:block;">
+          <div class="date">Lundi · Semaine 21</div>
+          <div class="greeting">Salut Bastien !</div>
+        </div>
+        <div class="avatar">B</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="val">8/12</div>
+          <div class="lbl">MODULES</div>
+        </div>
+        <div class="stat-card">
+          <div class="val accent">87%</div>
+          <div class="lbl">SCORE MOY.</div>
+        </div>
+      </div>
+      <div class="streak-banner">
+        <span class="streak-icon">🔥</span>
+        <div class="streak-text">
+          <div class="title">7 jours de suite !</div>
+          <div class="sub">Continue comme ça</div>
+        </div>
+        <div class="streak-badge">+50 pts</div>
+      </div>
+      <div class="section-label">CONTINUER</div>
+      <div class="module-list">
+        <div class="module-card">
+          <div class="module-card-top">
+            <span class="name">Merchandising Déco</span>
+            <span class="pct" style="color:#FF6B2B;">78%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:78%;background:#FF6B2B;"></div></div>
+        </div>
+        <div class="module-card">
+          <div class="module-card-top">
+            <span class="name">Process Caisse</span>
+            <span class="pct" style="color:#B0B8C1;">45%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:45%;background:#B0B8C1;"></div></div>
+        </div>
+      </div>
+      <div class="cta-wrap">
+        <button class="btn-cta">Reprendre ma formation</button>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item active">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E03B1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span style="color:#E03B1C;">Accueil</span>
+        </div>
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Modules</span>
+        </div>
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Stats</span>
+        </div>
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profil</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULES -->
+    <div class="phone" id="phone-modules">
+      <div class="status-bar">
+        <span>09:41</span>
+        <span class="batt">78%</span>
+      </div>
+      <div class="page-header">
+        <div>
+          <div class="title">Mes modules</div>
+          <div class="sub">8 complétés · 4 en cours</div>
+        </div>
+        <img id="logo-mod" alt="La Foir'Fouille" style="height:20px;">
+      </div>
+      <div class="filter-row">
+        <div class="filter-pill active">Tous</div>
+        <div class="filter-pill inactive">En cours</div>
+        <div class="filter-pill inactive">Terminés</div>
+      </div>
+      <div class="module-full-list">
+        <div class="module-full-card">
+          <div class="module-icon" style="background:#FFF3F1;border:0.5px solid #FFCABB;">🏠</div>
+          <div class="module-info">
+            <div class="mname">Merchandising Déco</div>
+            <div class="mmeta">12 leçons · 45 min</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:78%;background:#FF6B2B;"></div></div>
+            <div class="mpct" style="color:#FF6B2B;">78% complété</div>
+          </div>
+        </div>
+        <div class="module-full-card">
+          <div class="module-icon" style="background:#E8F5F0;border:0.5px solid #B2DDD0;">💳</div>
+          <div class="module-info">
+            <div class="mname">Process Caisse</div>
+            <div class="mmeta">8 leçons · 30 min</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:45%;background:#1D9E75;"></div></div>
+            <div class="mpct" style="color:#1D9E75;">45% complété</div>
+          </div>
+        </div>
+        <div class="module-full-card">
+          <div class="module-icon" style="background:#F0F4FF;border:0.5px solid #C8D4F0;">👥</div>
+          <div class="module-info">
+            <div class="mname">Management Équipe</div>
+            <div class="mmeta">10 leçons · 60 min</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:0%;background:#B0B8C1;"></div></div>
+            <div class="mpct" style="color:#C8CDD4;">Non commencé</div>
+          </div>
+        </div>
+        <div class="module-full-card">
+          <div class="module-icon" style="background:#FFF8F0;border:0.5px solid #FFE0B2;">📦</div>
+          <div class="module-info">
+            <div class="mname">Gestion des Stocks</div>
+            <div class="mmeta">6 leçons · 25 min</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:100%;background:#E03B1C;"></div></div>
+            <div class="mpct" style="color:#E03B1C;">✓ Terminé</div>
+          </div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skel-icon"></div>
+          <div class="skel-lines">
+            <div class="skel-line" style="width:65%;"></div>
+            <div class="skel-line" style="width:40%;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Accueil</span>
+        </div>
+        <div class="nav-item active">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E03B1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span style="color:#E03B1C;font-weight:600;">Modules</span>
+        </div>
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Stats</span>
+        </div>
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profil</span>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- QUIZ -->
+    <div class="phone" id="phone-quiz">
+      <div class="status-bar">
+        <span>09:41</span>
+        <span class="batt">78%</span>
+      </div>
+      <!-- Header -->
+      <div class="quiz-header">
+        <div class="quiz-back">←</div>
+        <div class="quiz-header-title">Merchandising Déco</div>
+        <div class="quiz-pts-badge">🔥 320 pts</div>
+      </div>
+      <!-- Progress bar -->
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-label">
+          <span>Question 3 / 8</span>
+          <span style="color:#E03B1C;font-weight:600;">37%</span>
+        </div>
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" style="width:37%;"></div>
+        </div>
+      </div>
+      <!-- Question -->
+      <div class="quiz-question-card">
+        <div class="quiz-category">Règle des tiers</div>
+        <div class="quiz-question-text">Quelle règle s'applique pour positionner les produits phares en rayon décoration ?</div>
+      </div>
+      <!-- Options -->
+      <div class="quiz-options">
+        <div class="quiz-option correct">
+          <div class="opt-letter">A</div>
+          <span>La règle des tiers — zones haute, médiane, basse</span>
+        </div>
+        <div class="quiz-option wrong">
+          <div class="opt-letter">B</div>
+          <span>Toujours en hauteur pour la visibilité maximale</span>
+        </div>
+        <div class="quiz-option">
+          <div class="opt-letter">C</div>
+          <span>En entrée de rayon, quel que soit le produit</span>
+        </div>
+        <div class="quiz-option">
+          <div class="opt-letter">D</div>
+          <span>Rotation aléatoire selon les saisons</span>
+        </div>
+      </div>
+      <!-- Feedback banner -->
+      <div class="quiz-feedback ok">
+        <div class="fb-icon">✅</div>
+        <div>
+          <div style="font-size:12px;font-weight:700;">Bonne réponse !</div>
+          <div style="font-size:11px;font-weight:400;opacity:0.85;">+40 pts · La zone médiane = zone d'impulsion.</div>
+        </div>
+      </div>
+      <!-- CTA -->
+      <button class="quiz-next-btn">Question suivante →</button>
+      <!-- Bottom nav -->
+      <div class="bottom-nav">
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Accueil</span>
+        </div>
+        <div class="nav-item active">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E03B1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span style="color:#E03B1C;font-weight:600;">Quiz</span>
+        </div>
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Stats</span>
+        </div>
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profil</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="phone" id="phone-stats">
+      <div class="status-bar">
+        <span>09:41</span>
+        <span class="batt">78%</span>
+      </div>
+      <!-- Header -->
+      <div class="stats-page-header">
+        <div class="stats-page-title">Mes performances</div>
+        <div class="stats-page-sub">Semaine 21 · Magasin Bordeaux Nord</div>
+      </div>
+      <!-- Period selector -->
+      <div class="period-selector">
+        <div class="period-btn">Jour</div>
+        <div class="period-btn active">Semaine</div>
+        <div class="period-btn">Mois</div>
+        <div class="period-btn">Total</div>
+      </div>
+      <!-- KPI grid -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon">🎯</div>
+          <div class="kpi-value">87<span>%</span></div>
+          <div class="kpi-label">Score moyen</div>
+          <div class="kpi-trend">↑ +5% vs sem. passée</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">📚</div>
+          <div class="kpi-value">8<span>/12</span></div>
+          <div class="kpi-label">Modules finis</div>
+          <div class="kpi-trend" style="color:#FF6B2B;">4 restants</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">⏱️</div>
+          <div class="kpi-value">3<span>h 20</span></div>
+          <div class="kpi-label">Temps total</div>
+          <div class="kpi-trend">↑ +40 min</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🔥</div>
+          <div class="kpi-value">7<span>j</span></div>
+          <div class="kpi-label">Streak</div>
+          <div class="kpi-trend" style="color:#E03B1C;">Record !</div>
+        </div>
+      </div>
+      <!-- Bar chart -->
+      <div class="chart-card">
+        <div class="chart-title">Score par module (ce mois)</div>
+        <div class="bar-chart">
+          <div class="bar-col">
+            <div class="bar" style="height:48px;background:linear-gradient(180deg,#E03B1C,#FF6B2B);"></div>
+            <div class="bar-lbl">Merch</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar" style="height:36px;background:linear-gradient(180deg,#FF6B2B,#FFCABB);"></div>
+            <div class="bar-lbl">Caisse</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar" style="height:52px;background:linear-gradient(180deg,#1D9E75,#4DC6A4);"></div>
+            <div class="bar-lbl">Mgmt</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar" style="height:60px;background:linear-gradient(180deg,#E03B1C,#FF6B2B);"></div>
+            <div class="bar-lbl">Stock</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar" style="height:28px;background:linear-gradient(180deg,#B0B8C1,#D5D9DF);"></div>
+            <div class="bar-lbl">SAV</div>
+          </div>
+        </div>
+      </div>
+      <!-- Ranking -->
+      <div class="ranking-card">
+        <div class="ranking-title">🏆 Classement magasin</div>
+        <div class="rank-row">
+          <div class="rank-num gold">1</div>
+          <div class="rank-avatar" style="background:#FFF8E0;">🏅</div>
+          <div class="rank-name">Sophie M.<small>Bordeaux Nord</small></div>
+          <div class="rank-score">1 240 pts</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num gold">2</div>
+          <div class="rank-avatar" style="background:#E8F5F0;color:#1D9E75;font-size:11px;font-weight:700;">JL</div>
+          <div class="rank-name">Jean-Luc D.<small>Bordeaux Nord</small></div>
+          <div class="rank-score">1 080 pts</div>
+        </div>
+        <div class="rank-row me">
+          <div class="rank-num" style="color:#E03B1C;font-weight:800;">3</div>
+          <div class="rank-avatar" style="background:#FFF3F1;color:#E03B1C;font-size:12px;font-weight:700;">B</div>
+          <div class="rank-name" style="font-weight:700;">Bastien L. (Moi)<small style="color:#FF6B2B;">Bordeaux Nord</small></div>
+          <div class="rank-score">950 pts</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num">4</div>
+          <div class="rank-avatar" style="background:#F0F4FF;color:#6B7280;font-size:11px;font-weight:700;">AM</div>
+          <div class="rank-name">Alice M.<small>Bordeaux Nord</small></div>
+          <div class="rank-score">880 pts</div>
+        </div>
+      </div>
+      <!-- Bottom nav -->
+      <div class="bottom-nav">
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Accueil</span>
+        </div>
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Modules</span>
+        </div>
+        <div class="nav-item active">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E03B1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span style="color:#E03B1C;font-weight:600;">Stats</span>
+        </div>
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profil</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFIL -->
+    <div class="phone" id="phone-profil">
+      <div class="status-bar" style="background:transparent;position:relative;z-index:2;color:rgba(255,255,255,0.9);">
+        <span>09:41</span>
+        <span class="batt" style="color:rgba(255,255,255,0.9);">78%</span>
+      </div>
+      <!-- Hero gradient -->
+      <div class="profil-hero" style="margin-top:-32px;padding-top:42px;">
+        <div class="profil-avatar-wrap">
+          <div class="profil-avatar">B</div>
+          <div class="profil-level-badge">Niv. 7</div>
+        </div>
+        <div class="profil-name">Bastien Lafuente</div>
+        <div class="profil-role">Chef de projet · Formation</div>
+        <div class="profil-store">📍 Bordeaux Nord</div>
+      </div>
+      <!-- XP card -->
+      <div class="xp-card">
+        <div class="xp-header">
+          <div class="xp-title">🚀 Progression Niveau 7 → 8</div>
+          <div class="xp-points">950 / 1 200 XP</div>
+        </div>
+        <div class="xp-bar">
+          <div class="xp-fill" style="width:79%;"></div>
+        </div>
+        <div class="xp-next">Plus que 250 XP pour débloquer le niveau Expert !</div>
+      </div>
+      <!-- Badges -->
+      <div class="badges-section">
+        <div class="section-label-sm">Badges obtenus</div>
+        <div class="badges-grid">
+          <div class="badge-item">
+            <div class="badge-icon earned">🏠</div>
+            <div class="badge-name">Merch Pro</div>
+          </div>
+          <div class="badge-item">
+            <div class="badge-icon earned">🔥</div>
+            <div class="badge-name">7j Streak</div>
+          </div>
+          <div class="badge-item">
+            <div class="badge-icon earned">💯</div>
+            <div class="badge-name">Score 100%</div>
+          </div>
+          <div class="badge-item">
+            <div class="badge-icon earned">📦</div>
+            <div class="badge-name">Stock OK</div>
+          </div>
+          <div class="badge-item">
+            <div class="badge-icon locked">🏆</div>
+            <div class="badge-name">Top 1 Région</div>
+          </div>
+          <div class="badge-item">
+            <div class="badge-icon locked">💎</div>
+            <div class="badge-name">Expert</div>
+          </div>
+          <div class="badge-item">
+            <div class="badge-icon locked">🌍</div>
+            <div class="badge-name">Afrique Dev</div>
+          </div>
+          <div class="badge-item">
+            <div class="badge-icon locked">⭐</div>
+            <div class="badge-name">Mentor</div>
+          </div>
+        </div>
+      </div>
+      <!-- Activity -->
+      <div class="activity-section">
+        <div class="section-label-sm">Activité récente</div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:#1D9E75;"></div>
+          <div class="activity-text">Quiz Merchandising Déco<small>Il y a 2h · Question 3/8</small></div>
+          <div class="activity-pts">+40 pts</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:#E03B1C;"></div>
+          <div class="activity-text">Gestion des Stocks — Terminé ✓<small>Hier · 25 min</small></div>
+          <div class="activity-pts">+120 pts</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:#FF6B2B;"></div>
+          <div class="activity-text">Streak 7 jours 🔥<small>Lundi</small></div>
+          <div class="activity-pts">+50 pts</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:#B0B8C1;"></div>
+          <div class="activity-text">Process Caisse — Module en cours<small>Semaine dernière · 45%</small></div>
+          <div class="activity-pts">+80 pts</div>
+        </div>
+      </div>
+      <!-- Bottom nav -->
+      <div class="bottom-nav">
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Accueil</span>
+        </div>
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Modules</span>
+        </div>
+        <div class="nav-item">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Stats</span>
+        </div>
+        <div class="nav-item active">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E03B1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span style="color:#E03B1C;font-weight:600;">Profil</span>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- MODULE DETAIL + VIDEO MODAL -->
+    <div class="phone" id="phone-module-detail" style="display:flex;flex-direction:column;padding:0 0 0 0;overflow:hidden;">
+
+      <div class="status-bar" style="flex-shrink:0;padding:0 16px;"><span>09:41</span><span class="batt">78%</span></div>
+
+      <!-- Header -->
+      <div class="md-header">
+        <div class="md-back" onclick="showScreen('modules',null)">←</div>
+        <div style="flex:1">
+          <div class="md-module-name" id="md-name">Merchandising Déco</div>
+          <div class="md-module-meta">5 leçons · 2 min 30 sec au total</div>
+        </div>
+        <div class="md-pct">78%</div>
+      </div>
+
+      <!-- Progress -->
+      <div class="md-prog-wrap">
+        <div class="md-prog-bar"><div class="md-prog-fill" style="width:60%"></div></div>
+        <div class="md-prog-label"><span>3 vues sur 5</span><span style="color:#E03B1C;font-weight:600;">3/5 leçons</span></div>
+      </div>
+
+      <!-- Info strip -->
+      <div class="md-info-strip">
+        <div class="ico">🔥</div>
+        <div class="txt">45 pts gagnés
+          <small>Prochaine → Couleurs &amp; cohérence</small>
+        </div>
+        <div class="md-next-badge">+15 pts</div>
+      </div>
+
+      <!-- Lesson list -->
+      <div class="md-section-title">LEÇONS DU MODULE</div>
+      <div class="md-lesson-list">
+
+        <!-- 1 : Vu -->
+        <div class="lesson-card" onclick="openVideoModal(0)">
+          <div class="lesson-thumb" style="background:linear-gradient(135deg,#7a1a00,#E03B1C);">
+            🏠<div class="play-layer"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+          </div>
+          <div class="lesson-info">
+            <div class="lesson-title">La règle des tiers</div>
+            <div class="lesson-meta"><span class="lesson-dur">⏱ 30 sec</span><span class="lesson-pts-tag">+15 pts</span></div>
+          </div>
+          <div class="lesson-badge" style="background:#E8F5F0;color:#1D9E75;">✓ Vu</div>
+        </div>
+
+        <!-- 2 : Vu -->
+        <div class="lesson-card" onclick="openVideoModal(1)">
+          <div class="lesson-thumb" style="background:linear-gradient(135deg,#003520,#1D9E75);">
+            👁️<div class="play-layer"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+          </div>
+          <div class="lesson-info">
+            <div class="lesson-title">Zone d'impulsion</div>
+            <div class="lesson-meta"><span class="lesson-dur">⏱ 30 sec</span><span class="lesson-pts-tag">+15 pts</span></div>
+          </div>
+          <div class="lesson-badge" style="background:#E8F5F0;color:#1D9E75;">✓ Vu</div>
+        </div>
+
+        <!-- 3 : Vu -->
+        <div class="lesson-card" onclick="openVideoModal(2)">
+          <div class="lesson-thumb" style="background:linear-gradient(135deg,#180040,#5B2EFF);">
+            🎨<div class="play-layer"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+          </div>
+          <div class="lesson-info">
+            <div class="lesson-title">Couleurs &amp; cohérence</div>
+            <div class="lesson-meta"><span class="lesson-dur">⏱ 30 sec</span><span class="lesson-pts-tag">+15 pts</span></div>
+          </div>
+          <div class="lesson-badge" style="background:#FFF3E0;color:#FF6B2B;">▶ En cours</div>
+        </div>
+
+        <!-- 4 : Nouveau -->
+        <div class="lesson-card" onclick="openVideoModal(3)">
+          <div class="lesson-thumb" style="background:linear-gradient(135deg,#0a1a00,#2e8700);">
+            📐<div class="play-layer"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+          </div>
+          <div class="lesson-info">
+            <div class="lesson-title">Facing &amp; implantation</div>
+            <div class="lesson-meta"><span class="lesson-dur">⏱ 30 sec</span><span class="lesson-pts-tag">+15 pts</span></div>
+          </div>
+          <div class="lesson-badge" style="background:#F0F4FF;color:#4A6FA5;">● Nouveau</div>
+        </div>
+
+        <!-- 5 : Bloqué -->
+        <div class="lesson-card locked">
+          <div class="lesson-thumb" style="background:#F5F5F7;">🏷️</div>
+          <div class="lesson-info">
+            <div class="lesson-title" style="color:#B0B8C1;">Prix &amp; signalétique</div>
+            <div class="lesson-meta"><span class="lesson-dur" style="color:#D0D5DD;">⏱ 30 sec</span><span style="font-size:10px;color:#D0D5DD;">+15 pts</span></div>
+          </div>
+          <div class="lesson-badge" style="background:#F5F5F7;color:#B0B8C1;">🔒 Bloqué</div>
+        </div>
+
+      </div><!-- end lesson list -->
+
+      <!-- Bottom nav -->
+      <div class="bottom-nav" style="flex-shrink:0;">
+        <div class="nav-item" onclick="showScreen('dashboard',null)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Accueil</span>
+        </div>
+        <div class="nav-item active">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E03B1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span style="color:#E03B1C;font-weight:600;">Modules</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('stats',null)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Stats</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('profil',null)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profil</span>
+        </div>
+      </div>
+
+      <!-- ===== VIDEO MODAL (slide du bas) ===== -->
+      <div class="video-modal" id="video-modal" onclick="vmTogglePlay()">
+
+        <div class="vm-status-bar"><span>09:41</span><span>78%</span></div>
+        <div class="vm-close" onclick="event.stopPropagation();closeVideoModal()">✕</div>
+
+        <!-- Pause layer -->
+        <div class="vm-pause-layer" id="vm-pause-layer" onclick="event.stopPropagation();vmTogglePlay()">
+          <div class="vm-pause-icon" id="vm-pause-icon">▶</div>
+        </div>
+
+        <!-- SLIDES -->
+        <div class="vm-slide active" id="vm-slide-0" style="background:linear-gradient(160deg,#1a0500 0%,#6b1a00 45%,#E03B1C 100%);">
+          <div class="vm-slide-emoji">🏠</div>
+          <div class="vm-slide-key">La règle des tiers</div>
+          <div class="vm-slide-sub">Divise ton rayon en 3 zones égales.<br>Zone médiane = produits phares.<br>Simple, efficace, prouvé.</div>
+        </div>
+        <div class="vm-slide" id="vm-slide-1" style="background:linear-gradient(160deg,#001a0f 0%,#005c30 45%,#1D9E75 100%);">
+          <div class="vm-slide-emoji">👁️</div>
+          <div class="vm-slide-key">Zone d'impulsion</div>
+          <div class="vm-slide-sub">120 → 160 cm de hauteur.<br>80% des achats spontanés se font ici.<br>C'est ta zone or.</div>
+        </div>
+        <div class="vm-slide" id="vm-slide-2" style="background:linear-gradient(160deg,#0a0020 0%,#200060 45%,#5B2EFF 100%);">
+          <div class="vm-slide-emoji">🎨</div>
+          <div class="vm-slide-key">Couleurs &amp; cohérence</div>
+          <div class="vm-slide-sub">Le client achète une ambiance.<br>Groupe par gamme colorée.<br>Panier moyen +22%.</div>
+        </div>
+        <div class="vm-slide" id="vm-slide-3" style="background:linear-gradient(160deg,#0a1a00 0%,#1a4800 45%,#2e8700 100%);">
+          <div class="vm-slide-emoji">📐</div>
+          <div class="vm-slide-key">Facing &amp; implantation</div>
+          <div class="vm-slide-sub">Chaque produit face au client.<br>Facing correct = visibilité ×2.<br>Ventes +18% mesurées.</div>
+        </div>
+
+        <!-- Top info bar (over slides) -->
+        <div class="vm-top" onclick="event.stopPropagation()">
+          <div class="vm-module-label">📚 Merchandising Déco</div>
+          <div class="vm-lesson-name" id="vm-lesson-name">La règle des tiers</div>
+          <div class="vm-counter" id="vm-counter">Leçon 1 sur 4</div>
+        </div>
+
+        <!-- Right actions -->
+        <div class="vm-actions" onclick="event.stopPropagation()">
+          <div class="vm-action" onclick="vmToggleLike()">
+            <div class="vm-action-icon" id="vm-like-icon">🤍</div>
+            <span id="vm-like-count">248</span>
+          </div>
+          <div class="vm-action" onclick="showScreen('quiz',null);closeVideoModal()">
+            <div class="vm-action-icon">🧠</div>
+            <span>Quiz</span>
+          </div>
+          <div class="vm-action" onclick="vmToggleBookmark()">
+            <div class="vm-action-icon" id="vm-bk-icon">🔖</div>
+            <span>Sauver</span>
+          </div>
+          <div class="vm-action">
+            <div class="vm-action-icon">↗️</div>
+            <span>Partager</span>
+          </div>
+        </div>
+
+        <!-- Bottom controls -->
+        <div class="vm-bottom" onclick="event.stopPropagation()">
+          <!-- Swipe next -->
+          <div class="vm-swipe-hint" onclick="vmNext()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+            <span>Leçon suivante</span>
+          </div>
+          <!-- Quiz CTA -->
+          <div class="vm-quiz-btn" onclick="showScreen('quiz',null);closeVideoModal()">
+            <span>🧠 Quiz de fin de leçon — valide tes pts</span>
+            <span class="arr">›</span>
+          </div>
+          <!-- Progress -->
+          <div class="vm-progress-bar">
+            <div class="vm-progress-fill" id="vm-fill"></div>
+          </div>
+          <div class="vm-timer" id="vm-timer">0:00 / 0:30</div>
+        </div>
+
+      </div><!-- end video-modal -->
+    </div><!-- end phone-module-detail -->
+
+    <!-- VIDEO TIKTOK PLAYER -->
+    <div class="phone" id="phone-video">
+      <div class="tiktok-wrap" id="tiktok-wrap" onclick="togglePlay()">
+
+        <!-- STATUS BAR -->
+        <div class="vp-status">
+          <span>09:41</span>
+          <span>78%</span>
+        </div>
+
+        <!-- TOP BAR -->
+        <div class="vp-top">
+          <div class="vp-back" onclick="event.stopPropagation();showScreen('modules',null);">←</div>
+          <div class="vp-title">Merchandising Déco</div>
+          <div class="vp-counter" id="vp-counter">1 / 3</div>
+        </div>
+
+        <!-- POINTS BADGE -->
+        <div class="vp-pts">+15 pts / leçon</div>
+
+        <!-- PAUSE OVERLAY -->
+        <div class="pause-overlay" id="pause-overlay">
+          <div class="pause-icon" id="pause-icon">▶</div>
+        </div>
+
+        <!-- ===== SLIDE 1 ===== -->
+        <div class="tslide active" id="tslide-0">
+          <div class="tslide-bg" style="background:linear-gradient(160deg,#1a0500 0%,#6b1a00 50%,#E03B1C 100%);">
+            <div class="tslide-emoji">🏠</div>
+            <div class="tslide-key">La règle des tiers</div>
+            <div class="tslide-sub">Divise ton rayon en 3 zones égales.<br>Zone médiane = produits phares.</div>
+          </div>
+        </div>
+
+        <!-- ===== SLIDE 2 ===== -->
+        <div class="tslide" id="tslide-1">
+          <div class="tslide-bg" style="background:linear-gradient(160deg,#001a0f 0%,#004d2b 50%,#1D9E75 100%);">
+            <div class="tslide-emoji">👁️</div>
+            <div class="tslide-key">La zone d'impulsion</div>
+            <div class="tslide-sub">Entre 120 cm et 160 cm de hauteur.<br>80% des achats spontanés se font ici.</div>
+          </div>
+        </div>
+
+        <!-- ===== SLIDE 3 ===== -->
+        <div class="tslide" id="tslide-2">
+          <div class="tslide-bg" style="background:linear-gradient(160deg,#0a0020 0%,#2a0066 50%,#5B2EFF 100%);">
+            <div class="tslide-emoji">🎨</div>
+            <div class="tslide-key">Couleurs & cohérence</div>
+            <div class="tslide-sub">Groupe par gamme de couleurs.<br>Le client achète une ambiance, pas un objet.</div>
+          </div>
+        </div>
+
+        <!-- RIGHT ACTIONS -->
+        <div class="vp-actions">
+          <div class="vp-action-btn" onclick="event.stopPropagation();toggleLike(this)">
+            <div class="vp-action-icon" id="like-icon">🤍</div>
+            <div class="vp-action-label" id="like-count">248</div>
+          </div>
+          <div class="vp-action-btn" onclick="event.stopPropagation();showScreen('quiz',null)">
+            <div class="vp-action-icon">🧠</div>
+            <div class="vp-action-label">Quiz</div>
+          </div>
+          <div class="vp-action-btn" onclick="event.stopPropagation();toggleBookmark(this)">
+            <div class="vp-action-icon" id="bk-icon">🔖</div>
+            <div class="vp-action-label">Sauver</div>
+          </div>
+          <div class="vp-action-btn" onclick="event.stopPropagation();">
+            <div class="vp-action-icon">↗️</div>
+            <div class="vp-action-label">Partager</div>
+          </div>
+        </div>
+
+        <!-- SWIPE NEXT -->
+        <div class="vp-swipe-next" onclick="event.stopPropagation();nextSlide()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+          <span>Leçon suivante</span>
+        </div>
+
+        <!-- BOTTOM OVERLAY -->
+        <div class="vp-bottom" onclick="event.stopPropagation()">
+          <div class="vp-module-label" id="vp-module-label">📚 Merchandising Déco · Leçon 1/3</div>
+          <div class="vp-lesson-title" id="vp-lesson-title">La règle des tiers</div>
+          <div class="vp-lesson-desc" id="vp-lesson-desc">Comment positionner tes produits phares pour maximiser les ventes. Une méthode simple, testée sur le terrain.</div>
+          <div class="vp-tags">
+            <span class="vp-tag">#merchandising</span>
+            <span class="vp-tag">#rayon</span>
+            <span class="vp-tag">#vente</span>
+          </div>
+          <div class="vp-quiz-cta" onclick="showScreen('quiz',null)">
+            <span>🧠 Quiz de fin de leçon</span>
+            <span class="arrow">›</span>
+          </div>
+          <div class="vp-progress">
+            <div class="vp-progress-fill" id="vp-fill"></div>
+          </div>
+          <div class="vp-timer" id="vp-timer">0:00 / 0:30</div>
+        </div>
+
+      </div><!-- end tiktok-wrap -->
+    </div><!-- end phone-video -->
+
+    <!-- ÉQUIPE (Manager + Directeur) -->
+    <div class="phone" id="phone-equipe" style="position:relative;">
+      <!-- Locked overlay — affiché si rôle = employé -->
+      <div class="locked-overlay" id="lock-equipe" style="display:none;">
+        <div class="locked-icon">🔒</div>
+        <div class="locked-title">Accès restreint</div>
+        <div class="locked-sub">La vue Équipe est réservée aux Managers et Directeurs Régionaux.</div>
+        <div class="locked-badge">Manager requis</div>
+      </div>
+      <div class="status-bar"><span>09:41</span><span class="batt">78%</span></div>
+      <div class="equipe-header">
+        <div class="equipe-title">Mon équipe</div>
+        <div class="equipe-sub" id="equipe-sub-label">Bordeaux Nord · 8 collaborateurs</div>
+      </div>
+      <!-- KPI équipe -->
+      <div class="team-kpi-row">
+        <div class="team-kpi">
+          <div class="val">8</div>
+          <div class="lbl">Collabs</div>
+        </div>
+        <div class="team-kpi">
+          <div class="val" style="color:#E03B1C;">84%</div>
+          <div class="lbl">Score moy.</div>
+        </div>
+        <div class="team-kpi">
+          <div class="val" style="color:#1D9E75;">6/8</div>
+          <div class="lbl">Actifs</div>
+        </div>
+      </div>
+      <!-- Membres -->
+      <div class="team-member-list">
+        <div class="team-member-card">
+          <div class="team-member-top">
+            <div class="team-member-av" style="background:#E8F5F0;color:#1D9E75;">SM</div>
+            <div class="team-member-info">
+              <div class="team-member-name">Sophie Martin</div>
+              <div class="team-member-role">Conseillère · Bordeaux Nord</div>
+            </div>
+            <div class="team-member-score">82%</div>
+          </div>
+          <div class="team-member-progress">
+            <div class="team-progress-label"><span>6/12 modules</span><span style="color:#1D9E75;">🔥 3j</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:50%;background:#1D9E75;"></div></div>
+          </div>
+        </div>
+        <div class="team-member-card">
+          <div class="team-member-top">
+            <div class="team-member-av" style="background:#F0F4FF;color:#4A6FA5;">AM</div>
+            <div class="team-member-info">
+              <div class="team-member-name">Alice Moreau</div>
+              <div class="team-member-role">Conseillère · Bordeaux Nord</div>
+            </div>
+            <div class="team-member-score">91%</div>
+          </div>
+          <div class="team-member-progress">
+            <div class="team-progress-label"><span>10/12 modules</span><span style="color:#FF6B2B;">🔥 12j</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:83%;background:#FF6B2B;"></div></div>
+          </div>
+        </div>
+        <div class="team-member-card">
+          <div class="team-member-top">
+            <div class="team-member-av" style="background:#FFF8F0;color:#FF6B2B;">PR</div>
+            <div class="team-member-info">
+              <div class="team-member-name">Pierre Renaud</div>
+              <div class="team-member-role">Magasinier · Bordeaux Nord</div>
+            </div>
+            <div class="team-member-score" style="color:#B0B8C1;">45%</div>
+          </div>
+          <div class="team-member-progress">
+            <div class="team-progress-label"><span>3/12 modules</span><span style="color:#B0B8C1;">— inactif</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:25%;background:#B0B8C1;"></div></div>
+          </div>
+        </div>
+        <div class="team-member-card">
+          <div class="team-member-top">
+            <div class="team-member-av" style="background:#FFF3F1;color:#E03B1C;">NC</div>
+            <div class="team-member-info">
+              <div class="team-member-name">Nadia Cadet</div>
+              <div class="team-member-role">Caisse · Bordeaux Nord</div>
+            </div>
+            <div class="team-member-score">78%</div>
+          </div>
+          <div class="team-member-progress">
+            <div class="team-progress-label"><span>8/12 modules</span><span style="color:#E03B1C;">🔥 5j</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:67%;background:#E03B1C;"></div></div>
+          </div>
+        </div>
+      </div>
+      <!-- Bottom nav -->
+      <div class="bottom-nav">
+        <div class="nav-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Accueil</span></div>
+        <div class="nav-item active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E03B1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span style="color:#E03B1C;font-weight:600;">Équipe</span></div>
+        <div class="nav-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Stats</span></div>
+        <div class="nav-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil</span></div>
+      </div>
+    </div>
+
+    <!-- ADMIN RÉGION (Directeur uniquement) -->
+    <div class="phone" id="phone-admin" style="position:relative;">
+      <!-- Locked overlay — affiché si rôle ≠ directeur -->
+      <div class="locked-overlay" id="lock-admin" style="display:none;">
+        <div class="locked-icon">🛡️</div>
+        <div class="locked-title">Accès restreint</div>
+        <div class="locked-sub">L'administration régionale est réservée aux Directeurs Régionaux.</div>
+        <div class="locked-badge">Directeur Régional requis</div>
+      </div>
+      <div class="status-bar" style="background:transparent;color:#fff;position:relative;z-index:1;"><span>09:41</span><span class="batt" style="color:#fff;">78%</span></div>
+      <div class="admin-header" style="margin-top:-32px;padding-top:42px;">
+        <div class="admin-header-top">
+          <span class="admin-tag">ADMIN</span>
+        </div>
+        <div class="admin-title">Région Sud-Ouest</div>
+        <div class="admin-sub">Bastien Lafuente · Directeur Régional · 12 magasins</div>
+      </div>
+      <!-- KPI région -->
+      <div class="admin-kpi-grid">
+        <div class="admin-kpi">
+          <div class="ico">🏪</div>
+          <div class="val">12</div>
+          <div class="lbl">Magasins</div>
+        </div>
+        <div class="admin-kpi">
+          <div class="ico">👥</div>
+          <div class="val">148</div>
+          <div class="lbl">Collaborateurs</div>
+        </div>
+        <div class="admin-kpi">
+          <div class="ico">🎯</div>
+          <div class="val" style="color:#E03B1C;">79%</div>
+          <div class="lbl">Taux complétion</div>
+        </div>
+        <div class="admin-kpi">
+          <div class="ico">🔥</div>
+          <div class="val" style="color:#FF6B2B;">86%</div>
+          <div class="lbl">Score région</div>
+        </div>
+      </div>
+      <!-- Classement magasins -->
+      <div class="store-list">
+        <div style="font-size:11px;font-weight:700;color:#B0B8C1;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Classement magasins</div>
+        <div class="store-card">
+          <div class="store-dot" style="background:#1D9E75;"></div>
+          <div class="store-info">
+            <div class="store-name">🥇 Bordeaux Nord</div>
+            <div class="store-meta">18 collabs · 95% actifs · Complété</div>
+          </div>
+          <div class="store-score">94%</div>
+        </div>
+        <div class="store-card">
+          <div class="store-dot" style="background:#FF6B2B;"></div>
+          <div class="store-info">
+            <div class="store-name">🥈 Bordeaux Sud</div>
+            <div class="store-meta">14 collabs · 88% actifs</div>
+          </div>
+          <div class="store-score">87%</div>
+        </div>
+        <div class="store-card">
+          <div class="store-dot" style="background:#E03B1C;"></div>
+          <div class="store-info">
+            <div class="store-name">🥉 Mérignac Centre</div>
+            <div class="store-meta">12 collabs · 70% actifs</div>
+          </div>
+          <div class="store-score">72%</div>
+        </div>
+        <div class="store-card">
+          <div class="store-dot" style="background:#B0B8C1;"></div>
+          <div class="store-info">
+            <div class="store-name">⚠️ Pau Lescar</div>
+            <div class="store-meta">10 collabs · 45% actifs · À relancer</div>
+          </div>
+          <div class="store-score" style="color:#B0B8C1;">48%</div>
+        </div>
+      </div>
+      <!-- Actions admin -->
+      <div class="admin-action-row">
+        <div class="admin-action-btn">
+          <div class="ico">📊</div>
+          <div class="txt">Rapport régional mensuel</div>
+          <div class="arrow">›</div>
+        </div>
+        <div class="admin-action-btn">
+          <div class="ico">👤</div>
+          <div class="txt">Gérer les utilisateurs</div>
+          <div class="arrow">›</div>
+        </div>
+        <div class="admin-action-btn">
+          <div class="ico">📋</div>
+          <div class="txt">Assigner des modules</div>
+          <div class="arrow">›</div>
+        </div>
+      </div>
+      <!-- Bottom nav -->
+      <div class="bottom-nav">
+        <div class="nav-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Accueil</span></div>
+        <div class="nav-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Équipe</span></div>
+        <div class="nav-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8CDD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Stats</span></div>
+        <div class="nav-item active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E03B1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span style="color:#E03B1C;font-weight:600;">Admin</span></div>
+      </div>
+    </div>
+
+  </div><!-- end phone-wrap -->
+
+  <!-- ===== RIGHT PANEL ===== -->
+  <div class="panel">
+
+    <div class="panel-card">
+      <h3>LOGO — DÉCLINAISONS</h3>
+      <div class="logo-row">
+        <img id="logo-p1" alt="La Foir'Fouille" style="height:48px;">
+        <div class="desc"><p>Splash screen</p><span>Centré, taille maximale</span></div>
+      </div>
+      <div class="logo-row">
+        <img id="logo-p2" alt="La Foir'Fouille" style="height:26px;">
+        <div class="desc"><p>Header app</p><span>Compact dans la barre</span></div>
+      </div>
+      <div class="logo-row">
+        <img id="logo-p3" alt="La Foir'Fouille" style="height:18px;">
+        <div class="desc"><p>Header secondaire</p><span>Pages internes</span></div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h3>PALETTE DE MARQUE</h3>
+      <div class="palette-row">
+        <div class="swatch"><div class="swatch-color" style="background:#E03B1C;"></div><code>#E03B1C</code><small>Rouge FF</small></div>
+        <div class="swatch"><div class="swatch-color" style="background:#FF6B2B;"></div><code>#FF6B2B</code><small>Orange vif</small></div>
+        <div class="swatch"><div class="swatch-color" style="background:#FFFFFF;border-color:#E8E8E8;"></div><code>#FFFFFF</code><small>Fond blanc</small></div>
+        <div class="swatch"><div class="swatch-color" style="background:#F5F5F7;border-color:#E8E8E8;"></div><code>#F5F5F7</code><small>Surface</small></div>
+        <div class="swatch"><div class="swatch-color" style="background:#1C1C1E;"></div><code>#1C1C1E</code><small>Texte</small></div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h3>TYPOGRAPHIE</h3>
+      <div style="margin-bottom:10px;">
+        <p style="font-family:'Sora',sans-serif;font-size:22px;font-weight:700;color:#1C1C1E;line-height:1.2;margin-bottom:4px;">Sora — Titres</p>
+        <p style="font-size:14px;color:#6B7280;">DM Sans — Corps & UI · 400/500/600</p>
+      </div>
+      <div style="border-top:0.5px solid #F0F0F0;padding-top:12px;">
+        <p style="font-family:'Sora',sans-serif;font-size:20px;font-weight:700;color:#1C1C1E;margin-bottom:4px;">Salut Bastien !</p>
+        <p style="font-size:15px;font-weight:500;color:#1C1C1E;margin-bottom:4px;">Merchandising Déco</p>
+        <p style="font-size:13px;color:#B0B8C1;">Leçon 3/12 · 45 min estimées</p>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h3>COMPOSANTS</h3>
+      <p style="font-size:12px;color:#B0B8C1;margin-bottom:8px;">Boutons</p>
+      <div class="btn-row" style="margin-bottom:16px;">
+        <button class="btn-sample red">Primaire</button>
+        <button class="btn-sample orange">CTA orange</button>
+        <button class="btn-sample outline">Outline</button>
+      </div>
+      <p style="font-size:12px;color:#B0B8C1;margin-bottom:8px;">Streak / Gamification</p>
+      <div class="streak-sample">
+        <span style="font-size:22px;">🔥</span>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#E03B1C;">7 jours de suite !</div>
+          <div style="font-size:11px;color:#FF6B2B;">Continue comme ça</div>
+        </div>
+        <div style="margin-left:auto;background:#E03B1C;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;color:#fff;">+50 pts</div>
+      </div>
+      <div class="empty-state">
+        <div class="empty-icon">🎉</div>
+        <h4>Tout est bouclé !</h4>
+        <p>Tous tes modules sont à jour.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">ACADEMIE LA FOIR'FOUILLE · Redesign UI · Fond blanc · Rouge #E03B1C · Sora + DM Sans</div>
+
+<script>
+// ===== UTILISATEURS & ACCÈS =====
+var users = {
+  employe: {
+    name: "Sophie Martin", initials: "SM", role: "Conseillère de vente",
+    store: "Bordeaux Nord", level: 4, xp: 520, xpMax: 800,
+    score: 82, modules: "6/12", streak: 3, temps: "1h 45",
+    color: "#1D9E75", avatarBg: "#E8F5F0",
+    access: ["connexion","splash","dashboard","modules","quiz","stats","profil"],
+    badge: "Employée", badgeColor: "#1D9E75", badgeBg: "#E8F5F0"
+  },
+  manager: {
+    name: "Jean-Luc Durand", initials: "JL", role: "Responsable Magasin",
+    store: "Bordeaux Nord", level: 6, xp: 780, xpMax: 1000,
+    score: 91, modules: "10/12", streak: 5, temps: "2h 30",
+    color: "#FF6B2B", avatarBg: "#FFF8F0",
+    access: ["connexion","splash","dashboard","modules","quiz","stats","profil","equipe"],
+    badge: "Manager", badgeColor: "#FF6B2B", badgeBg: "#FFF3E0"
+  },
+  directeur: {
+    name: "Bastien Lafuente", initials: "BL", role: "Directeur Régional",
+    store: "Bordeaux Nord", level: 7, xp: 950, xpMax: 1200,
+    score: 87, modules: "8/12", streak: 7, temps: "3h 20",
+    color: "#E03B1C", avatarBg: "#FFF3F1",
+    access: ["connexion","splash","dashboard","modules","quiz","stats","profil","equipe","admin"],
+    badge: "Directeur Régional", badgeColor: "#E03B1C", badgeBg: "#FFF3F1"
+  }
+};
+var currentUser = null;
+
+function setUser(role) {
+  currentUser = users[role];
+  var u = currentUser;
+
+  // --- Mise à jour Dashboard ---
+  var greeting = document.querySelector('#phone-dashboard .greeting');
+  if (greeting) greeting.textContent = "Salut " + u.name.split(' ')[0] + " !";
+  var scoreVal = document.querySelector('#phone-dashboard .stat-card:nth-child(1) .val');
+  if (scoreVal) scoreVal.textContent = u.modules;
+  var scoreVal2 = document.querySelector('#phone-dashboard .stat-card:nth-child(2) .val');
+  if (scoreVal2) scoreVal2.textContent = u.score + '%';
+  var streakTitle = document.querySelector('#phone-dashboard .streak-text .title');
+  if (streakTitle) streakTitle.textContent = u.streak + " jours de suite !";
+
+  // Badge rôle dans le dashboard (juste sous logo)
+  var dateEl = document.querySelector('#phone-dashboard .date');
+  if (dateEl) dateEl.textContent = "Lundi · Semaine 21";
+  var avatarEl = document.querySelector('#phone-dashboard .avatar');
+  if (avatarEl) {
+    avatarEl.textContent = u.initials;
+    avatarEl.style.background = u.avatarBg;
+    avatarEl.style.color = u.color;
+    avatarEl.style.fontSize = '12px';
+  }
+
+  // --- Mise à jour Profil ---
+  var profilName = document.querySelector('#phone-profil .profil-name');
+  if (profilName) profilName.textContent = u.name;
+  var profilRole = document.querySelector('#phone-profil .profil-role');
+  if (profilRole) profilRole.textContent = u.role;
+  var profilStore = document.querySelector('#phone-profil .profil-store');
+  if (profilStore) profilStore.textContent = "📍 " + u.store;
+  var profilLevel = document.querySelector('#phone-profil .profil-level-badge');
+  if (profilLevel) profilLevel.textContent = "Niv. " + u.level;
+  var profilAv = document.querySelector('#phone-profil .profil-avatar');
+  if (profilAv) {
+    profilAv.textContent = u.initials;
+    profilAv.style.background = 'rgba(255,255,255,0.2)';
+  }
+  var xpFill = document.querySelector('#phone-profil .xp-fill');
+  if (xpFill) xpFill.style.width = Math.round(u.xp / u.xpMax * 100) + '%';
+  var xpPts = document.querySelector('#phone-profil .xp-points');
+  if (xpPts) xpPts.textContent = u.xp + " / " + u.xpMax + " XP";
+
+  // --- Boutons nav selon accès ---
+  var btnEquipe = document.getElementById('btn-equipe');
+  var btnAdmin = document.getElementById('btn-admin');
+  if (btnEquipe) btnEquipe.style.display = u.access.includes('equipe') ? 'inline-flex' : 'none';
+  if (btnAdmin) btnAdmin.style.display = u.access.includes('admin') ? 'inline-flex' : 'none';
+
+  // --- Overlays locked ---
+  var lockEquipe = document.getElementById('lock-equipe');
+  if (lockEquipe) lockEquipe.style.display = u.access.includes('equipe') ? 'none' : 'flex';
+  var lockAdmin = document.getElementById('lock-admin');
+  if (lockAdmin) lockAdmin.style.display = u.access.includes('admin') ? 'none' : 'flex';
+
+  // --- Label équipe selon rôle ---
+  var equipeSubLabel = document.getElementById('equipe-sub-label');
+  if (equipeSubLabel) {
+    if (role === 'directeur') equipeSubLabel.textContent = 'Région Sud-Ouest · 148 collaborateurs';
+    else equipeSubLabel.textContent = 'Bordeaux Nord · 8 collaborateurs';
+  }
+
+  // Naviguer vers le dashboard
+  var dashBtn = document.querySelector('.screen-btn:nth-child(3)');
+  showScreen('dashboard', dashBtn || document.querySelector('.screen-btn'));
+}
+
+var B64 ="iVBORw0KGgoAAAANSUhEUgAAAlgAAABHCAMAAADsp8mJAAABnlBMVEX////VFhfweB//0XPTAAD/z23UAAD/1HX/1nbUABH946/wdBrPAADnbQDme0fwcQDbYgD18Ozq5uS5VQD/zmfy5+DmxLTxex/OfnzPGBfhSxzVlZHCq6nAKCHkciDFsamlAACLAACXAADjwsHYzcvXahzXiVx/AACdQQDGWVeWVC3RxMLCAADFGRatinmeb1j1pE2QOAD+9uX57u32x63bp4uXWFPFT0v+4KX+1oT5wWzzpnrzrYb1vZ/bWlmwAADwm2X0uJbvjUz979H+1YD+3Jf+6sPxpV3sl1bkjYz53c30w6ffdnRxAAD24uHKXganfnusSADstrXzlT74s1nugzfeaWnXPj3woHD41sPvjk7YS0n+8tvwhyrtnHnwoV3icUPgYTrbSzLpra+8XVmfJR6mbWiEMSv01dTWLy7hvbu5NC6lh4PUl5XVKSmZKyOqQjyfSkV7PTelX1vJbjS6fl3KcnCRbWiFKSTiemuzoZd6JQDctqKWVFC+jHKuaEF6OAK9TQCxWyOjfWvhZCyJY09RAADVgEypkISWShmcz4NFAAALZ0lEQVR4nO2d+1/TyBbAp236oqkkLQ97gdCWRroSlLdSlPKsyKOloCCIrsrKYnXxseq9F1+g6173v75zJo8mbRKKAsUy3x9sk860NXw/Z86cSRqEKBQKhVKjzI6PzWDGrq1V+5tQaojxifFG+Rk/MDbWWN0vQ6kV5iZm9Zv8yFiVvgilppgYkB/7s9tZ+Rl/e9a6OYVSCfxtHh4KKwxhtaUfNscGqvutKD89t+GfJQfDOAh+D3MT9tyhSTzlR1iHeLXC+B1FPBEIWhN8tb8a5eeE78NchyHvrsdhwM9ArjVR7S9IOYUQazY2NiYnJzOZTF1d3dWrV6enp4eHp7xet7tBA+yZZxwl+P149xwdDM8cijayNbI2sjVTLpfOGsBtwGXE24Pl6SjzCo+G84iGrJqlrzTYYGsOo82BeH338Mes+svFcsBgOEILpbVInbvEm0NKo+Azx4ubpFKp+whlTQIWDll4ajg7V+1jQDlyNuxEsnfG5/WCM6nUrRs3bvz668zM+vq5c+cePHj48OGjR492diI4h2IBv5/ZRGjTVCx/BCrw1T4KlKNmo0EZqywijSzNjJk0rCKNGWUDXgdCNz1mYjkY/C1mqn0YKEeNW9YqNUOkeQTSRNRIY+5MuTUVwGxbi9VPxao9MiCW78Yj9vudqUwsm4hFxapB6rBYvgfssQml2bOEUME0xyJD4Vi1jwPliMFi+R4cWisc2lgN0zDnZyVWv03KVZZi8deqfRwoR0yd25vS/71Z1vSPb4S9+4sBKVLW4sp29jepRB80bzYWsqO03FCD1Ll954oRx7+6+TZdZkmZCvMlb9KRLm0iwe7H+ndiCsg8ZEEh4jo9KavWMIrFnEcoGz3ILLal5E1C8ZIu/iuwe6tbv2sVma/pQO6+fvL/ccrxUi4WWpTK//qHFMshwZkwnXqxSGRCS2VmeVZwinXn5P/jlOPFRKzWaGVidWkMlQW5SFtr6+8le8kZMttMSaoPAWucjoQ1h6lYJUKQqZ8DZno6sUILsbhCNNrtUBdvNLPSUZKs+UEkPwMvwNoNjk5PDEGLxLGxah4ByrFwYMRipfNLhULLUwnPBeeloljP4t0RFdLsbkuhsHQ+rY6jEp4sQrL19heJbWtZ+gPPHNkn5CN3dDGLwQMhurY+onKtlPESruuY0xiYG9CzlpmkJ6VWmQPE8ksFpWHicQHxciwjYi0aZoLsFeWqG1SQ1WK3UQK3htnhc/IWMdyV2YEzkfuLIYsZxduz9QFC/RHS0zDcd+LHkqLDXix21dA4FLMQy5DOv5DkHQmc0rdBL7KXZPLymcja0g4DdQs+4Dx6Asu+hsmTOYIUU+zF6oYmod3FZ7IcerG+6eIaC91Q17PFVjICPcajXkdRLNKTj5Epoh9ydeW8LA8s8yB0+zjEcgZ6vA00ZlURW7FAD/RsIZ5Ox7egsV4s9DItycglKv5VZzQdjbVCs2jEKNYQTvTb5BkBVBfIWOhhVsBCvvlYvMJmuVxT1TmkFMBOLP9dvLXbCUpE0mCWQSzE8/0Ynr9C8rDfcTKP20Xh+Z/dBrFekTxffk9YM9xmWIaZJ0nZWn1QoSJbmoMcJ4A1cvuATb/ALRqyqomdWCyUAhaUUJPOloql8jwNnWJKNTSKN7qikk6srlixUMrAxHCHGd0kPfmZkUGV+8SYA7jdiBpfC87Andkm/OAcm50dFK3E6vG6Myd5JCkGbMXaxlaoRXX2DwuxWuOwfjOkdgKlQnG9WM+KdTFy6XN2W+7Ij4zpiwJvrBQpEoRCalfOGcT92vFDE/6ovIWPIFbdyRxDigl2YkkhXbWUfWsqFr/bmcavoAU1KoGAKKYXa0ibP3p0HWfH7hgvzbmUO1gs6JEICxyIFZbFSlKxTiW2YmV1YjGlYv17oRMTi3azv+Gt/2hi4VGOP0CsxrWReq70iq/LB0eswAVoF3ZSsU4/tmIpdpgOhbuxtm4A73mKN7dUeyQ80CUsxGL/OzA3fmeivr4+4JTF2r2kctlqTNMjhN/0hoVmU7ECAcP8kopVXWxzLBBIDUVwvoKhQFrMnOAlVUB/G3kHg1jF3P1f4JT89ydifU2GcwoiCBIMcmKO45SpXpDTzfmCJLkXyKywXKxAULxw/4Ko60DFqi6mYikXVrAw3cOJOJEHipkWlXeSVi3Ka84wfGIZrcRq1v7wRKx3huEvwA2SMNY4mCM1hXH+fU6JR81cE38BPxeaeDwdLBMreEEeWPnBfYGKdSowEav95RWFNBgTepGWpG4olVou6aRhdofDlCQ9Ba9aY4Y6lo1YvXqxgve1b8W/4fD2IJn7ya81kiQMOl0Uy8TimrSejWGBinUaMBGryJ/RBDyE1N91tBJLekFezm6Tn+hLLLQZlnQ+VCYWeASfIa8efcyRHbySeQmIiPU3MhOLI6dzJbrkL6v0oGJVF1uxhtLRVv225SK09KJYkeqCkqperE5rsb7sK3X3gDNA4tWld8lksh2efRKJWEpuLiIiFswKy8QiRib2kvk86bmbo2KdAmzF2kpH0i9JHEChxS2tWkrWnLcMp81E4so6dWIoBqV6tgD1dxAr9Ep33mCpWKhJrbsLHN7i9/KiIAi5N/CBeSJW78FiQc/EuzDuKOwnNBepWNXFKJZDinfqiONYI0VjH7aGFmLRdDwWbyu2ihtOaHdE0vHnQ1sfoK4VUZpAi0g0FtU1LBNLJbQPAeurMoxx7/HGJ64ysTi4JnEvzxE+I7UgRsWqLn0NvnWdWJFIt46IsisNz/GjFnoi3cXnun1paKa9EXmqrT7bi/UljyXhtUliGO/a3a9QLMjcQ40KSC3hU7GqzLQ7ZX6B8nFgJdZuMoc3E1qxk5iTr1Cs0isxdsNUrNPA8HdcYn9kYn37AvyTF2EzkT8asWjEOh1kfH/B7/l7PMzx/diMhVhfk2ExlxNFgUjCFyMWOsRQiBMy/n+9RfI0xzot9GU7ljZv3lwZXfWz8l0jjkkz68o7qRmo69DyRg7+7RWhC6lFWM0K5ZVpmE4KAnc/nKN1rNNJf3a7gDWbX7n7hGFVyzzmvynzo2L1Fheec0grhwZf4+ehXhGM+ZbTGluWG+DFzxxph/cop/5RsU43oNlmC2i2wzA/rJmNWNxHBEs5+xxH6gfoa1gA19BHvEck+ZiVWCRkofevc7m/Id1qpwXSnw5s2fYSaDaKNdOiGVP5z7bZiOXMQfEK8Y3ybPEbzreURZ5GpapvJZbspEqol0asnxysGUnN5kdXI8VgZpua2Ykl5C4V3/tLEvTIaYvLsFZjKZaTe6OtKHXthWmOVVOomtnMADzMgxKxDKd/CrnP7USQ0O6ePLMTch/JQlHoyzvEg1gij6eOojP4HnJ7EtHkEoWQ/5iA88XaLydF9eyGW1SsGoTMAFrkGYDGfHatXjf0ff4nGdaLBSLlk58u9ibDqh2CGE5eJDv2k9BYwA/wGm4HXbl8UjYQGuaTyWJHLJbXRcWqdUCzDjj1ZqBer5EolJ2NLAiiaNgt74BHsldQXlMeBV1TQdBv4ZGQinV2MIjlbHaa0Gy697AEln0uF72u8MxgFOvYCAR6sFcueiX0meHYxArocS6nwCv62w1nh7WjEStg9Kj53r3l5eWenluYVMrlIrcBogHrLJH5DrECZhr1EI1SKbeb3F7Kq1G8cVkDzbDODpmeg360qEQjNRgpGsk3KTPTqBQ3/d21s8SkbzlgrZF+TAOLSjQ66Iacyl08yf1gXbTScKbYaPDdumc+pqm3TKxUI4NHDQ1u7/D09NW6uszk5EYfTa7OHDCYucmYdrhopHmkiOR2DQ8TjzLgEf2J5DNPXcX3mzYGJNcU9Yhix5SFWeUeYZEyZGCjHlEqYLjBXZ4guWiCRPlRNq5O0YGNQqFQaov/A7/uLvALbNKrAAAAAElFTkSuQmCC";
+var src = "data:image/png;base64," + B64;
+["logo-top","logo-connexion","logo-splash","logo-dash","logo-mod","logo-p1","logo-p2","logo-p3"].forEach(function(id){
+  var el = document.getElementById(id);
+  if (el) el.src = src;
+});
+
+function showScreen(name, btn) {
+  document.querySelectorAll('.phone').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.screen-btn').forEach(function(b){ b.classList.remove('active'); });
+  var phone = document.getElementById('phone-'+name);
+  if (phone) phone.classList.add('active');
+  if (btn) {
+    btn.classList.add('active');
+  } else {
+    document.querySelectorAll('.screen-btn').forEach(function(b){
+      var oc = b.getAttribute('onclick') || '';
+      if (oc.indexOf("'"+name+"'") !== -1) b.classList.add('active');
+    });
+  }
+}
+
+// Mapping texte nav → id écran
+var NAV_MAP = {
+  'Accueil': 'dashboard',
+  'Modules': 'modules',
+  'Quiz': 'quiz',
+  'Stats': 'stats',
+  'Profil': 'profil',
+  'Équipe': 'equipe',
+  'Admin': 'admin',
+  'Formation Vidéo': 'module-detail'
+};
+
+function wireBottomNav() {
+  document.querySelectorAll('.bottom-nav .nav-item').forEach(function(item) {
+    var span = item.querySelector('span');
+    if (!span) return;
+    var txt = span.textContent.trim();
+    var target = NAV_MAP[txt];
+    if (!target) return;
+    item.style.cursor = 'pointer';
+    item.addEventListener('click', function() {
+      // Vérif accès
+      if (currentUser && !currentUser.access.includes(target)) {
+        // Afficher l'écran verrouillé quand même (overlay s'affiche)
+      }
+      showScreen(target, null);
+      // Mise à jour active dans CETTE bottom-nav
+      var parentNav = item.closest('.bottom-nav');
+      if (parentNav) {
+        parentNav.querySelectorAll('.nav-item').forEach(function(ni){
+          ni.classList.remove('active');
+          var s = ni.querySelector('span');
+          if (s) { s.style.color = ''; s.style.fontWeight = ''; }
+          var svg = ni.querySelector('svg');
+          if (svg) svg.setAttribute('stroke', '#C8CDD4');
+        });
+        item.classList.add('active');
+        span.style.color = '#E03B1C';
+        span.style.fontWeight = '600';
+        var svg = item.querySelector('svg');
+        if (svg) svg.setAttribute('stroke', '#E03B1C');
+      }
+    });
+  });
+}
+
+// ===== VIDEO MODAL (inside phone-module-detail) =====
+var vmData = [
+  { name: "La règle des tiers",    counter: "Leçon 1 sur 4" },
+  { name: "Zone d'impulsion",      counter: "Leçon 2 sur 4" },
+  { name: "Couleurs & cohérence",  counter: "Leçon 3 sur 4" },
+  { name: "Facing & implantation", counter: "Leçon 4 sur 4" }
+];
+var vmCurrent = 0;
+var vmPlaying = true;
+var vmTimerRef = null;
+var vmSecs = 0;
+var vmLiked = false;
+var vmBookmarked = false;
+
+function openVideoModal(index) {
+  var modal = document.getElementById('video-modal');
+  if (!modal) return;
+  vmGoTo(index);
+  modal.classList.add('open');
+}
+
+function closeVideoModal() {
+  var modal = document.getElementById('video-modal');
+  if (modal) modal.classList.remove('open');
+  clearInterval(vmTimerRef);
+  vmPlaying = false;
+}
+
+function vmGoTo(n) {
+  document.querySelectorAll('.vm-slide').forEach(function(s){ s.classList.remove('active'); });
+  vmCurrent = n;
+  var slide = document.getElementById('vm-slide-' + n);
+  if (slide) slide.classList.add('active');
+  var d = vmData[n];
+  if (d) {
+    var ln = document.getElementById('vm-lesson-name');
+    var ct = document.getElementById('vm-counter');
+    if (ln) ln.textContent = d.name;
+    if (ct) ct.textContent = d.counter;
+  }
+  vmStartTimer();
+}
+
+function vmStartTimer() {
+  clearInterval(vmTimerRef);
+  vmSecs = 0;
+  vmPlaying = true;
+  var fill = document.getElementById('vm-fill');
+  if (fill) { fill.classList.remove('anim'); void fill.offsetWidth; fill.classList.add('anim'); }
+  vmTimerRef = setInterval(function(){
+    if (!vmPlaying) return;
+    vmSecs++;
+    var t = document.getElementById('vm-timer');
+    if (t) t.textContent = '0:' + (vmSecs < 10 ? '0' : '') + vmSecs + ' / 0:30';
+    if (vmSecs >= 30) { clearInterval(vmTimerRef); if (vmCurrent < vmData.length - 1) vmNext(); }
+  }, 1000);
+}
+
+function vmNext() { if (vmCurrent < vmData.length - 1) vmGoTo(vmCurrent + 1); }
+function vmPrev() { if (vmCurrent > 0) vmGoTo(vmCurrent - 1); }
+
+function vmTogglePlay() {
+  vmPlaying = !vmPlaying;
+  var layer = document.getElementById('vm-pause-layer');
+  var icon  = document.getElementById('vm-pause-icon');
+  if (!layer || !icon) return;
+  icon.textContent = vmPlaying ? '⏸' : '▶';
+  layer.classList.add('show');
+  setTimeout(function(){ layer.classList.remove('show'); }, vmPlaying ? 600 : 99999);
+}
+
+function vmToggleLike() {
+  vmLiked = !vmLiked;
+  var ic = document.getElementById('vm-like-icon');
+  var ct = document.getElementById('vm-like-count');
+  if (ic) ic.textContent = vmLiked ? '❤️' : '🤍';
+  if (ct) ct.textContent = vmLiked ? '249' : '248';
+}
+
+function vmToggleBookmark() {
+  vmBookmarked = !vmBookmarked;
+  var ic = document.getElementById('vm-bk-icon');
+  if (ic) ic.style.filter = vmBookmarked ? 'hue-rotate(200deg) brightness(1.4)' : '';
+}
+
+// Swipe gesture inside modal
+(function(){
+  var sy = 0;
+  document.addEventListener('DOMContentLoaded', function(){
+    var modal = document.getElementById('video-modal');
+    if (!modal) return;
+    modal.addEventListener('touchstart', function(e){ sy = e.touches[0].clientY; }, {passive:true});
+    modal.addEventListener('touchend', function(e){
+      var dy = sy - e.changedTouches[0].clientY;
+      if (Math.abs(dy) > 40) { if(dy>0) vmNext(); else vmPrev(); }
+    });
+  });
+})();
+
+// ===== TIKTOK VIDEO PLAYER =====
+var vpSlides = [
+  {
+    label: "📚 Merchandising Déco · Leçon 1/3",
+    title: "La règle des tiers",
+    desc: "Comment positionner tes produits phares pour maximiser les ventes. Une méthode simple, testée sur le terrain.",
+    tags: ["#merchandising","#rayon","#vente"]
+  },
+  {
+    label: "📚 Merchandising Déco · Leçon 2/3",
+    title: "La zone d'impulsion",
+    desc: "Entre 120 et 160 cm, 80% des achats spontanés se décident. Place ici tes produits à forte marge.",
+    tags: ["#impulsion","#hauteur","#conversion"]
+  },
+  {
+    label: "📚 Merchandising Déco · Leçon 3/3",
+    title: "Couleurs & cohérence visuelle",
+    desc: "Le client achète une ambiance avant tout. Grouper par gamme de couleurs augmente le panier moyen de 22%.",
+    tags: ["#couleurs","#ambiance","#panier"]
+  }
+];
+var vpCurrent = 0;
+var vpPlaying = true;
+var vpTimer = null;
+var vpSeconds = 0;
+var vpLiked = false;
+var vpBookmarked = false;
+
+function vpStart() {
+  vpSeconds = 0;
+  vpPlaying = true;
+  var fill = document.getElementById('vp-fill');
+  if (fill) { fill.style.animation = 'none'; fill.offsetHeight; fill.classList.add('animating'); }
+  clearInterval(vpTimer);
+  vpTimer = setInterval(function(){
+    if (!vpPlaying) return;
+    vpSeconds++;
+    var t = document.getElementById('vp-timer');
+    if (t) t.textContent = '0:' + (vpSeconds < 10 ? '0' : '') + vpSeconds + ' / 0:30';
+    if (vpSeconds >= 30) { clearInterval(vpTimer); vpAutoNext(); }
+  }, 1000);
+}
+
+function vpAutoNext() {
+  if (vpCurrent < vpSlides.length - 1) { nextSlide(); }
+}
+
+function vpGoTo(n) {
+  document.querySelectorAll('.tslide').forEach(function(s){ s.classList.remove('active'); });
+  vpCurrent = n;
+  var slide = document.getElementById('tslide-' + n);
+  if (slide) slide.classList.add('active');
+  var data = vpSlides[n];
+  var el = function(id){ return document.getElementById(id); };
+  if (el('vp-module-label')) el('vp-module-label').textContent = data.label;
+  if (el('vp-lesson-title')) el('vp-lesson-title').textContent = data.title;
+  if (el('vp-lesson-desc')) el('vp-lesson-desc').textContent = data.desc;
+  if (el('vp-counter')) el('vp-counter').textContent = (n+1) + ' / ' + vpSlides.length;
+  vpStart();
+}
+
+function nextSlide() {
+  if (vpCurrent < vpSlides.length - 1) vpGoTo(vpCurrent + 1);
+}
+
+function prevSlide() {
+  if (vpCurrent > 0) vpGoTo(vpCurrent - 1);
+}
+
+function togglePlay() {
+  vpPlaying = !vpPlaying;
+  var overlay = document.getElementById('pause-overlay');
+  var icon = document.getElementById('pause-icon');
+  if (!overlay || !icon) return;
+  if (!vpPlaying) {
+    icon.textContent = '▶';
+    overlay.classList.add('show');
+    setTimeout(function(){ overlay.classList.remove('show'); }, 1200);
+  } else {
+    icon.textContent = '⏸';
+    overlay.classList.add('show');
+    setTimeout(function(){ overlay.classList.remove('show'); }, 700);
+  }
+}
+
+function toggleLike(btn) {
+  vpLiked = !vpLiked;
+  var icon = document.getElementById('like-icon');
+  var count = document.getElementById('like-count');
+  if (icon) icon.textContent = vpLiked ? '❤️' : '🤍';
+  if (icon) icon.parentElement.classList.toggle('liked', vpLiked);
+  if (count) count.textContent = vpLiked ? '249' : '248';
+}
+
+function toggleBookmark(btn) {
+  vpBookmarked = !vpBookmarked;
+  var icon = document.getElementById('bk-icon');
+  if (icon) icon.textContent = vpBookmarked ? '🔖' : '🔖';
+  if (icon) icon.style.background = vpBookmarked ? 'rgba(255,107,43,0.4)' : '';
+}
+
+// Swipe gesture on video
+(function(){
+  var startY = 0;
+  function onTouchStart(e){ startY = e.touches[0].clientY; }
+  function onTouchEnd(e){
+    var dy = startY - e.changedTouches[0].clientY;
+    if (Math.abs(dy) > 40) { if(dy > 0) nextSlide(); else prevSlide(); }
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    var wrap = document.getElementById('tiktok-wrap');
+    if (!wrap) return;
+    wrap.addEventListener('touchstart', onTouchStart);
+    wrap.addEventListener('touchend', onTouchEnd);
+  });
+})();
+
+// Démarrer le player quand on arrive sur cet écran
+var _origShowScreen = showScreen;
+showScreen = function(name, btn) {
+  _origShowScreen(name, btn);
+  if (name === 'video') {
+    vpGoTo(0);
+  } else {
+    clearInterval(vpTimer);
+    vpPlaying = false;
+  }
+};
+
+// ===== MODULE CARDS → VIDEO =====
+// Câbler le bouton "Reprendre ma formation" (dashboard → modules)
+function wireDashboardCTAs() {
+  var cta = document.querySelector('#phone-dashboard .btn-cta');
+  if (cta) cta.addEventListener('click', function(){ showScreen('modules', null); });
+  // Clic sur module-card → quiz
+  document.querySelectorAll('#phone-dashboard .module-card').forEach(function(card){
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', function(){ showScreen('quiz', null); });
+  });
+  // Bouton "Question suivante" dans quiz → stats (simulation)
+  var quizNext = document.querySelector('.quiz-next-btn');
+  if (quizNext) quizNext.addEventListener('click', function(){
+    quizNext.textContent = '⏳ Chargement...';
+    setTimeout(function(){ showScreen('stats', null); quizNext.textContent = 'Question suivante →'; }, 600);
+  });
+  // Modules full cards → module detail (liste des leçons)
+  document.querySelectorAll('#phone-modules .module-full-card').forEach(function(card){
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', function(){ showScreen('module-detail', null); });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  wireBottomNav();
+  wireDashboardCTAs();
+});
+</script>
+
+<script>
+// Enregistrement Service Worker (PWA)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(function (reg) { console.log('[PWA] SW enregistré :', reg.scope); })
+      .catch(function (err) { console.warn('[PWA] SW échec :', err); });
+  });
+}
+
+// Bannière d'installation Android (beforeinstallprompt)
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Affiche le bouton d'installation si présent
+  var btn = document.getElementById('pwa-install-btn');
+  if (btn) btn.style.display = 'flex';
+});
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+}
+</script>
+</body>
+</html>
